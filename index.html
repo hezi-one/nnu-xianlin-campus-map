@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12483e">
+<title>仙林漫游 · 南京师范大学仙林校区</title>
+<link rel="stylesheet" href="style.css">
+<meta name="description" content="在线探索南京师范大学仙林校区，搜索楼宇，查看三维建筑与四季校园。"><style>@media(max-width:760px){#summary{display:block;font-size:12px;margin:4px 0}}</style></head>
+<body>
+<canvas id="map" aria-label="仙林校区立体地图。拖动平移，右键旋转，滚轮缩放。" tabindex="0"></canvas>
+<div id="pins" aria-label="地图上的地点"></div>
+<header class="panel">
+ <button class="brand" onclick="homeView()" title="回到主教学区">
+  <svg width="42" height="42" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+   <rect width="44" height="44" rx="13" fill="#155246"/>
+   <g stroke="#fbf7db" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 13l12 2v14M38 13l-12 2v14M9 14v15h26V14M18 19h8M18 24h8M13 18v7m18-7v7M22 10v5M20 12h4M6 33h32"/>
+   </g>
+  </svg>
+  <span><b>仙林漫游</b><small>南京师范大学 · 仙林校区</small></span>
+ </button>
+ <div class="searchbox">
+  <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.6"/><path d="M15.5 15.5l5 5"/></svg>
+  <input id="query" aria-label="查找地点" placeholder="搜索楼宇、校门、风景" autocomplete="off" spellcheck="false" aria-controls="hits" aria-expanded="false">
+  <button id="erase" hidden title="清空搜索" aria-label="清空搜索">×</button>
+ </div>
+ <div id="hits" class="panel" aria-label="搜索结果"></div>
+</header>
+<div id="moods" class="panel">
+ <button id="seasonButton" aria-expanded="false" aria-controls="choices" title="切换季节"><svg viewBox="0 0 24 24"><path d="M4 20l8-8m-6 6C0 7 13 7 20 3c0 13-4 17-14 15z"/></svg><span>夏日</span></button>
+ <button id="lightButton" aria-expanded="false" aria-controls="choices" title="切换光照"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg><span>日景</span></button>
+ <div id="choices" class="panel" hidden></div>
+</div>
+<aside aria-label="视角控制">
+ <button id="compass" class="panel" title="正北朝上" aria-label="正北朝上">
+  <span id="north">N<svg viewBox="0 0 24 24"><path fill="#d1744a" stroke="none" d="M12 1L5 13l7-2 7 2z"/><path fill="#8aaca0" stroke="none" d="M12 23L5 13l7-2 7 2z"/></svg></span>
+ </button>
+ <div class="panel controls">
+  <button onclick="zoom(.74)" aria-label="放大" title="放大"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+  <button onclick="zoom(1/.74)" aria-label="缩小" title="缩小"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+  <hr>
+  <button onclick="orbit(-.39)" aria-label="向左旋转" title="向左旋转"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 118 10M3 4v7h7"/></svg></button>
+  <button onclick="orbit(.39)" aria-label="向右旋转" title="向右旋转"><svg viewBox="0 0 24 24"><path d="M21 11a9 9 0 10-8 10m8-17v7h-7"/></svg></button>
+  <hr>
+  <button id="flat" title="切换俯视与斜视" aria-label="切换俯视与斜视"><svg viewBox="0 0 24 24"><path d="M2 9l10-6 10 6-10 6zm0 6l10 6 10-6"/></svg></button>
+  <button id="tag" title="显示或隐藏地名" aria-label="显示或隐藏地名" aria-pressed="true">字</button>
+  <button id="reset" onclick="homeView()" title="回到主教学区" aria-label="回到主教学区"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button>
+ </div>
+</aside>
+<section id="compare" class="panel" aria-label="建筑导览" hidden>
+ <div class="row">
+  <strong id="photoPlace"></strong>
+  <button class="close" onclick="closePhotos()" aria-label="关闭建筑导览">×</button>
+ </div>
+ <div class="row caption">
+  <button aria-label="上一张" title="上一张" id="prevPhoto">‹</button>
+  <div><span id="shot"></span><small id="sourceLine"></small></div>
+  <button aria-label="下一张" title="下一张" id="nextPhoto">›</button>
+ </div>
+ <p id="summary"></p>
+ <button class="solid" id="match">恢复导览视角</button>
+</section>
+<div id="info" class="panel" aria-live="polite"></div>
+<footer id="bar" class="panel" aria-label="快速定位"></footer>
+<div id="hints">拖动平移　右键旋转　滚轮缩放</div>
+<article>非官方示意图 · <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">© OpenStreetMap contributors</a></article>
+<div id="status" class="panel" role="status">正在载入校园…</div>
+<script src="three.js"></script>
+<script src="map.js"></script>
+<script src="gallery.js"></script>
+<script src="landscape.js"></script>
+<script src="campus.js"></script>
+<script src="ambience.js"></script>
+<script src="elevation.js"></script>
+<script src="terrain.js"></script>
+<script src="app.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

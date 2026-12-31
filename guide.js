@@ -1,0 +1,356 @@
+// Interaction is event-driven. A still miniature uses no requestAnimationFrame loop.
+const points=['敬文图书馆','采月湖','1号主校门','逐日塔','西区体育馆','北区田径场','新北食堂','德风园书房','东区运动场','学正楼','西区食堂','学明楼','起霞坡','行远楼','原美楼','广乐楼','学海楼','东区食堂','厚生楼','行建楼','行敏楼','东区球场','音乐厅','仙林宾馆','西区田径场','天工楼','北区食堂','南区食堂','校医院','音乐台','喷泉','世纪广场','敬文鼎','格物楼','敬文广场','化成楼','美术学院','学思楼','西区大活','16栋','植物园']
+const nicknames={'学正楼':'学政楼','1号主校门':'1号门 一号门 正门 南门 主校门','2号门':'二号门','4号门':'四号门','8号门':'八号门','南师大老北门（6号门）':'六号门 北门','16栋':'西苑16栋 西区16栋','西区体育馆':'体育中心 体育馆','逐日塔（阳光塔）':'逐日塔 阳光塔','敬文图书馆':'图书馆 敬图','采月湖(情人湖)':'采月湖 情人湖 湖畔','起霞坡（情人坡）':'起霞坡 情人坡 大草坪','音乐台':'水上舞台','人物石刻':'校训石','喷泉':'世纪广场喷泉','东区运动场':'东区田径场 东操 蓝色跑道','东区球场':'东区网球场 东区篮球场 东区球场','西区大活':'大学生活动中心','行远楼 地理科学学院':'地科院 行远楼','美术学院':'美术与设计实验教学示范中心','德风园书房':'湖畔书店 德风书房 书店 咖啡','新北区大礼堂':'礼堂'}
+const pretty=n=>n.replace('西区体育馆','体育中心').replace('行远楼 地理科学学院','行远楼').replace('1号主校门','1号门').replace('采月湖(情人湖)','采月湖').replace('起霞坡（情人坡）','起霞坡').replace('逐日塔（阳光塔）','逐日塔').replace('16栋','西苑16栋')
+function rank([n]){const i=points.findIndex(k=>n.startsWith(k));return i<0?200:i}
+P.sort((a,b)=>rank(a)-rank(b))
+const byName=new Map(P.map(p=>[p[0],p]))
+const pins=[],nav=[],pointers=new Map()
+let X=-335,Z=35,angle=.29,tilt=.77,span=520,camOffset=0,chosen='',labels=true,night=false,season=0
+let active='',back=null,previous=null,startState=null,pose=0,photoIndex=0,photoMode=false,aligned=false,photoState=null
+let scheduled=0,selection=-1,matches=[],travel=0,manual=false,mediaQuery=matchMedia('(max-width:760px) and (min-height:541px)')
+let fov=42,targetY=0
+const ambience=makeAmbience()
+function button(parent,text,fn,classes='',title=''){
+ let b=document.createElement('button');b.type='button';b.textContent=text;b.className=classes;b.onclick=fn
+ if(title){b.title=title;b.setAttribute('aria-label',title)}
+ $(parent).appendChild(b);return b
+}
+function rect(){return {x:X,z:Z,a:angle,t:tilt,span,y:camOffset,lens:cam.isPerspectiveCamera,active,pose,manual,fov,w:innerWidth,h:innerHeight}}
+function restoreCamera(state){
+ if(!state)return
+ X=state.x;Z=state.z;angle=state.a;tilt=state.t;span=state.span;camOffset=state.y
+ cam=state.lens?perspective:ortho;active=state.active;pose=state.pose;manual=state.manual;fov=state.fov
+ if(state.w!==innerWidth||state.h!==innerHeight){
+  if(!manual&&chosen)arrangePose()
+  else if(!manual&&startState&&active===startState.name){
+   const {h,minW}=startState
+   span=Math.max(h,(active==='主区'?(innerWidth<680?455:730):minW)*innerHeight/innerWidth)
+  }else span*=Math.max(1,innerHeight/innerWidth*state.w/state.h)
+ }
+}
+function margins(){
+ if(!photoMode)return {dx:0,dy:0,w:innerWidth,h:innerHeight}
+ const b=$('compare').getBoundingClientRect(),info=$('info').getBoundingClientRect()
+ const portrait=mediaQuery.matches
+ const left=portrait?14:b.right+12,right=portrait?14:65
+ const top=portrait?b.bottom+8:(innerHeight<541?25:56)
+ const bottom=info.height?innerHeight-info.top+8:106
+ return {dx:(left-right)/2,dy:(top-bottom)/2,w:innerWidth-left-right,h:innerHeight-top-bottom}
+}
+function fit(width,heightFactor=.73){
+ const m=margins()
+ return Math.max(width*heightFactor*innerHeight/Math.max(120,m.h),width*1.13*innerHeight/Math.max(110,m.w))
+}
+function resetBounds(){
+ X=Math.max(-1790,Math.min(365,X));Z=Math.max(-1810,Math.min(700,Z))
+ span=Math.min(7300,Math.max(6,span));tilt=Math.max(cam.isPerspectiveCamera?-.88:.105,Math.min(1.569,tilt))
+}
+function draw(){
+ if(scheduled){cancelAnimationFrame(scheduled);scheduled=0}
+ resetBounds()
+ const w=innerWidth,h=innerHeight,a=w/h,{dx,dy,w:available}=margins()
+ targetY=camOffset+(chosen?altitude(chosen,X,Z):landY(X,Z))
+ let dist=3100
+ if(cam.isPerspectiveCamera){
+  cam.aspect=a;cam.fov=fov;dist=span/(2*Math.tan(fov*Math.PI/360))
+  if(targetY+dist*Math.sin(tilt)<landY(X+dist*Math.sin(angle)*Math.cos(tilt),Z+dist*Math.cos(angle)*Math.cos(tilt))+1.55)tilt=Math.asin(Math.min(.98,(1.55+landY(X+dist*Math.sin(angle)*Math.cos(tilt),Z+dist*Math.cos(angle)*Math.cos(tilt))-targetY)/dist))
+  cam.far=Math.max(5000,dist+4000);cam.near=.3
+ }else Object.assign(cam,{left:-span*a/2,right:span*a/2,top:span/2,bottom:-span/2})
+ cam.clearViewOffset()
+ if(dx||dy)cam.setViewOffset(w,h,-dx,-dy,w,h)
+ cam.position.set(X+dist*Math.sin(angle)*Math.cos(tilt),targetY+dist*Math.sin(tilt),Z+dist*Math.cos(angle)*Math.cos(tilt))
+ cam.lookAt(X,targetY,Z);cam.updateProjectionMatrix();cam.updateMatrixWorld()
+ sceneGround.sightline(dist,span*available/h)
+ ambience.cameraLight()
+ site.renderLake()
+ r.render(s,cam)
+ $('north').style.transform='rotate('+(-angle)+'rad)'
+ $('flat').setAttribute('aria-pressed',tilt>1.48?'true':'false')
+ $('tag').setAttribute('aria-pressed',labels?'true':'false')
+ for(const [tag,b] of nav)b.classList.toggle('on',tag===active)
+ let used=[]
+ const limits=[document.querySelector('header'),$('moods'),document.querySelector('aside'),$('bar'),$('info')].map(el=>el.getBoundingClientRect())
+ for(let i=0;i<pins.length;i++){
+  let b=pins[i],[n,x,z]=P[i];b.hidden=true
+  if(!labels||photoMode||n===chosen||chosen&&span<425||cam.isPerspectiveCamera)continue
+  if(i>(span>1200?14:span>685?22:span>380?39:110))continue
+  const y=n.includes('塔')?55:n=='敬文图书馆'?34:/湖|场|坡|门|台|鼎|石刻|喷泉/.test(n)?6:n=='德风园书房'?13:24
+  v.set(x,y+altitude(n,x,z),z).project(cam)
+  const u=(1+v.x)*w/2,q=(1-v.y)*h/2-11
+  const size=(pretty(n).length*(w<640?11:12)+21)/2
+  if(u<size+6||u>w-size-6||q<35||q>h-39)continue
+  if(limits.some(t=>t.width>0&&u+size>t.left-9&&u-size<t.right+9&&q>t.top-18&&q<t.bottom+32))continue
+  if(used.some(([a,b,r])=>Math.abs(u-a)<size+r+(span>400?25:12)&&Math.abs(q-b)<(w<640?49:56)))continue
+  used.push([u,q,size]);b.hidden=false;b.style.left=Math.round(u)+'px';b.style.top=Math.round(q)+'px'
+ }
+}
+function requestDraw(){if(!scheduled)scheduled=requestAnimationFrame(draw)}
+function bareName(n){return pretty(n).split(/[（(]/)[0]}
+function stamp(){
+ const info=$('info');info.replaceChildren()
+ if(!chosen)return
+ let name=document.createElement('strong');name.textContent=pretty(chosen);name.title=chosen;info.append(name)
+ if(gallery[chosen]){
+  button('info',photoMode?'收起导览':'建筑导览',()=>photoMode?closePhotos():openPhotos(),'solid')
+ }
+ button('info','换视角',alternate,'soft','切换地面、俯视与斜视')
+ button('info','×',clearPlace,'close','返回上一视图')
+}
+function selectView(n){
+ let p=byName.get(n);if(!p)return
+ let spec=site.views[n]
+ X=p[1];Z=p[2];angle=.35;tilt=.64;camOffset=9;span=fit(190);cam=ortho;fov=42
+ if(spec){
+  X=spec.x;Z=spec.z;angle=spec.a;tilt=spec.tilt;camOffset=spec.y;span=fit(spec.width)
+ }else if(vistas[n]){
+  const [d,t,h]=vistas[n];angle=d?.35:.68;tilt=t;camOffset=d?3:10;span=fit(h,1)
+ }else if(n.includes('门')||n.includes('球场')||n.includes('栋')){camOffset=6;span=fit(126)}
+}
+function focusPlace(p){
+ if(!p)return
+ hideMenus()
+ if(!chosen)back=rect()
+ if(photoMode)closePhotos(false)
+ chosen=p[0];active=chosen;pose=0;manual=false
+ if(!byName.has(chosen))byName.set(chosen,p)
+ selectView(chosen);stamp();draw()
+}
+function clearPlace(){
+ if(photoMode)closePhotos(false)
+ chosen=''
+ if(back)restoreCamera(back)
+ else {camOffset=0;cam=ortho}
+ back=null;stamp();draw()
+}
+function region(name,x,z,a,t,h,minW){
+ hideMenus()
+ if(photoMode)closePhotos(false)
+ chosen='';back=null;active=name;cam=ortho;camOffset=0
+ X=x;Z=z;angle=a;tilt=t;span=Math.max(h,minW*innerHeight/innerWidth)
+ manual=false;pose=0;fov=42;startState={name,x,z,a,t,h,minW}
+ stamp();draw()
+}
+function homeView(){region('主区',-345,33,.243,.78,505,innerWidth<680?455:730)}
+function arrangePose(){
+ selectView(chosen)
+ if(pose===1){
+  const shots=gallery[chosen]?.[1],ground=shots?.find(item=>item[5]<.37)
+  if(ground)frameShot(ground)
+  else {cam=perspective;tilt=.21}
+ }else if(pose===2){tilt=1.568;angle=chosen.includes('北')?0:.35;camOffset=0;span*=1.23}
+}
+function alternate(){
+ if(!chosen)return
+ aligned=false;manual=false;pose=(pose+1)%3;arrangePose()
+ draw()
+}
+function zoom(factor){manual=true;span*=factor;requestDraw()}
+function orbit(delta){manual=true;angle+=delta;requestDraw()}
+function hideMenus(){
+ $('choices').hidden=true
+ for(let id of ['seasonButton','lightButton'])$(id).setAttribute('aria-expanded','false')
+ $('hits').replaceChildren();$('query').setAttribute('aria-expanded','false');$('query').value='';$('query').blur()
+ $('erase').hidden=true;selection=-1
+}
+function showSettings(which){
+ const panel=$('choices'),control=$(which+'Button')
+ let opening=panel.hidden||panel.dataset.kind!==which
+ hideMenus()
+ if(!opening)return
+ control.setAttribute('aria-expanded','true')
+ panel.dataset.kind=which;panel.hidden=false;panel.replaceChildren()
+ const options=which==='season'?ambience.zones:ambience.hours
+ const current=ambience.labels()[which==='season'?'season':'mode']
+ options.forEach((text,i)=>{
+  button('choices',text,()=>{ambience.set(which,i);if(photoMode)photoState=ambience.labels();hideMenus();draw()},i===current?'on':'')
+ })
+}
+function openPhotos(){
+ if(!chosen||!gallery[chosen])return
+ hideMenus()
+ previous=rect();photoIndex=0;photoState=ambience.labels()
+ photoMode=true;aligned=false
+ $('compare').hidden=false;document.body.classList.add('comparing')
+ $('photoPlace').textContent=pretty(chosen)
+ $('summary').textContent=gallery[chosen][0]
+ stamp();showShot(0);matchPicture()
+}
+function closePhotos(render=true){
+ if(!photoMode)return
+ photoMode=false;aligned=false;$('compare').hidden=true;document.body.classList.remove('comparing')
+
+ if(photoState)ambience.restore(photoState)
+ restoreCamera(previous);previous=null;photoState=null
+ stamp();if(render)draw()
+}
+function showShot(step){
+ const shots=gallery[chosen][1]
+ photoIndex=(photoIndex+step+shots.length)%shots.length
+ const [path,desc,source,url]=shots[photoIndex]
+ $('shot').textContent=desc
+ $('sourceLine').textContent=(photoIndex+1)+' / '+shots.length
+ $('prevPhoto').disabled=$('nextPhoto').disabled=shots.length===1
+ if(aligned)matchPicture()
+}
+// Ground shots can be aimed at an entrance or wing, independently of the map pin.
+// The same physical camera distance is used across aspect ratios whenever possible.
+function frameShot(shot){
+ const [,,,,a,t,width,y,,target]=shot
+ const [u=0,v=0,rotation=.35,distance=0,height=width*(t>1?.87:.54)]=target||[]
+ if(rotation===null){X=u;Z=v}
+ else {X+=u*Math.cos(rotation)+v*Math.sin(rotation);Z+=v*Math.cos(rotation)-u*Math.sin(rotation)}
+ const m=margins(),availH=photoMode?m.h:m.h-Math.min(170,m.h*.22)
+ span=Math.max(width*innerHeight/Math.max(110,m.w),height*innerHeight/Math.max(125,availH))
+ angle=a;tilt=t;camOffset=y
+ cam=t<.37||distance?perspective:ortho
+ fov=distance?Math.max(12,Math.min(116,Math.atan(span/(distance*2))*360/Math.PI)):42
+}
+function matchPicture(){
+ const shot=gallery[chosen][1][photoIndex],mood=shot[8]
+ aligned=true;manual=false;pose=0;selectView(chosen);frameShot(shot)
+ if(photoState)ambience.restore(photoState)
+ if(mood)ambience.match(mood)
+ draw()
+}
+$('prevPhoto').onclick=()=>showShot(-1);$('nextPhoto').onclick=()=>showShot(1)
+$('match').onclick=matchPicture
+$('seasonButton').onclick=()=>showSettings('season')
+$('lightButton').onclick=()=>showSettings('light')
+$('compass').onclick=()=>{manual=true;angle=0;draw()}
+$('flat').onclick=()=>{manual=true;cam=ortho;tilt=tilt>1.48?.72:1.568;draw()}
+$('tag').onclick=()=>{labels=!labels;draw()}
+for(let p of P){
+ const b=button('pins',bareName(p[0]),()=>focusPlace(p),'pin'+(p[0]==='敬文图书馆'?' main':''),p[0])
+ b.hidden=true;pins.push(b)
+}
+for(let [name,target] of [
+ ['全校',()=>region('全校',-718,-546,0,.99,2220,2130)],
+ ['主区',homeView],['中轴线',()=>region('中轴线',...axis(0,132),.35,.54,291,344)],
+ ['敬文','敬文图书馆'],['采月湖','采月湖(情人湖)'],['德风园','德风园书房'],['体育中心','西区体育馆'],
+ ['北区',()=>region('北区',-205,-1303,.28,.88,873,1090)]
+]){
+ let b=button('bar',name,()=>{if(typeof target==='function')target();else focusPlace(byName.get(target))})
+ nav.push([typeof target==='function'?name:target,b])
+}
+const norm=n=>n.toLowerCase().normalize('NFKC').replace(/[()（）\s·-]/g,'')
+function score(n,q){
+ if(!q)return 1
+ const raw=norm(n),a=norm(pretty(n)),aliases=(nicknames[n]||'').split(' ').map(norm)
+ if([a,raw,...aliases].includes(q))return 8
+ if(a.startsWith(q)||raw.startsWith(q))return 5
+ if(raw.includes(q)||a.includes(q))return 4
+ if(aliases.some(x=>x.includes(q)))return 3
+ if(/^[0-9]栋$/.test(q)&&n==='0'+q)return 6
+ return 0
+}
+function search(){
+ $('choices').hidden=true
+ for(let id of ['seasonButton','lightButton'])$(id).setAttribute('aria-expanded','false')
+ const q=norm($('query').value),hits=$('hits')
+ hits.replaceChildren();selection=-1;$('erase').hidden=!q
+ matches=P.map(p=>[p,score(p[0],q)]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).map(r=>r[0])
+ $('query').setAttribute('aria-expanded','true')
+ if(!matches.length){const p=document.createElement('p');p.textContent='没有找到匹配地点，试试楼名或校门编号。';hits.appendChild(p)}
+ for(let p of matches){
+  let b=button('hits',pretty(p[0]),()=>focusPlace(p))
+  if(gallery[p[0]]){let tag=document.createElement('span');tag.textContent='有导览';b.appendChild(tag)}
+ }
+}
+$('query').oninput=$('query').onfocus=search
+$('erase').onclick=()=>{$('query').value='';$('query').focus();search()}
+$('query').onkeydown=e=>{
+ if(e.key==='Enter'&&!e.isComposing){e.preventDefault();focusPlace(matches[Math.max(0,selection)])}
+ if(e.key==='Escape'){e.stopPropagation();hideMenus()}
+ if((e.key==='ArrowDown'||e.key==='ArrowUp')&&matches.length){
+  e.preventDefault()
+  if(selection<0)selection=e.key==='ArrowDown'?0:matches.length-1
+  else selection=(selection+(e.key==='ArrowDown'?1:-1)+matches.length)%matches.length
+  for(let [i,b] of [...$('hits').children].entries())b.classList.toggle('hot',i===selection)
+  $('hits').children[selection].scrollIntoView({block:'nearest'})
+ }
+}
+document.addEventListener('pointerdown',e=>{
+ if(!e.target.closest('header,#moods')&&($('hits').children.length||!$('choices').hidden))hideMenus()
+})
+document.addEventListener('keydown',e=>{
+ if(e.target instanceof HTMLInputElement)return
+ if(e.key==='Escape'){
+  if(!$('choices').hidden)hideMenus()
+  else if(photoMode)closePhotos()
+  else if(chosen)clearPlace()
+ }
+ if(photoMode&&e.key==='ArrowLeft')showShot(-1)
+ if(photoMode&&e.key==='ArrowRight')showShot(1)
+ if(e.key==='+'||e.key==='=')zoom(.8)
+ if(e.key==='-')zoom(1.25)
+ if(e.key==='/'&&!photoMode){e.preventDefault();$('query').focus()}
+})
+canvas.oncontextmenu=e=>e.preventDefault()
+canvas.onwheel=e=>{
+ e.preventDefault()
+ let scale=Math.exp(Math.max(-.45,Math.min(.45,e.deltaY*(e.deltaMode===1?.035:.0012))))
+ if(!chosen&&cam===ortho){
+  const k=span*(1-scale)/innerHeight,dx=e.clientX-innerWidth/2,dy=(e.clientY-innerHeight/2)/Math.sin(tilt)
+  X+=k*(dx*Math.cos(angle)+dy*Math.sin(angle));Z+=k*(dy*Math.cos(angle)-dx*Math.sin(angle))
+ }
+ zoom(scale)
+}
+canvas.onpointerdown=e=>{
+ canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e)
+ travel=pointers.size>1?99:0
+}
+canvas.onpointermove=e=>{
+ const old=pointers.get(e.pointerId);if(!old)return
+ let dx=e.clientX-old.clientX,dy=e.clientY-old.clientY
+ travel+=Math.hypot(dx,dy);pointers.set(e.pointerId,e)
+ if(travel<4)return
+ dragging=true;manual=true
+ if(pointers.size===2){
+  const b=[...pointers.values()].find(t=>t.pointerId!==e.pointerId)
+  const dist=t=>Math.max(2,Math.hypot(t.clientX-b.clientX,t.clientY-b.clientY))
+  const dir=t=>Math.atan2(t.clientY-b.clientY,t.clientX-b.clientX)
+  const diff=dir(e)-dir(old)
+  if(Math.abs(diff)<.22&&dist(e)>35)angle-=diff
+  zoom(dist(old)/dist(e));return
+ }
+ if(e.buttons===2||e.shiftKey){
+  angle-=dx*.007;tilt+=dy*.005
+ }else{
+  let k=span/innerHeight;dy/=Math.max(.19,Math.sin(tilt))
+  X-=k*(dx*Math.cos(angle)+dy*Math.sin(angle));Z-=k*(dy*Math.cos(angle)-dx*Math.sin(angle))
+ }
+ requestDraw()
+}
+function cancelPointer(e){
+ pointers.delete(e.pointerId)
+ if(!pointers.size&&dragging){dragging=false;requestDraw()}
+}
+canvas.onpointercancel=cancelPointer
+canvas.onlostpointercapture=cancelPointer
+canvas.onpointerup=e=>{
+ cancelPointer(e)
+ if(travel>=4||e.button!==0||pointers.size||photoMode)return
+ let ray=new G.Raycaster()
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam)
+ const hits=ray.intersectObjects([...targets,...structures.pieces,site.joists],false)
+ for(const hit of hits){
+  let n=hit.object.name||(hit.object===site.joists?site.ribsID[hit.instanceId]:namesByBox[hit.object.userData.instanceIDs?.[hit.instanceId]])
+  if(n&&byName.has(n)){focusPlace(byName.get(n));return}
+ }
+ if(chosen)clearPlace()
+}
+onresize=()=>{
+ r.setSize(innerWidth,innerHeight)
+ if(photoMode&&aligned&&!manual)matchPicture()
+ else if(chosen&&!manual){arrangePose();draw()}
+ else if(startState&&!manual){
+  const {name,x,z,a,t,h,minW}=startState
+  if(name==='主区')homeView()
+  else region(name,x,z,a,t,h,minW)
+ }else draw()
+}
+r.setSize(innerWidth,innerHeight)
+homeView()
+$('status').hidden=true
+
