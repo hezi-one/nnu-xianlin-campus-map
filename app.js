@@ -126,6 +126,8 @@ const site=buildCampus(),landY=makeRelief(),fixed=new Map();site.roofSlabs=[]
 let dragging=false
 for(let [name,p,h] of B){
  if(site.replace.has(name))continue
+ // The library subparts are already included in the new single building.
+ if(!name&&p[0][0]>=-500&&p[0][0]<=-468&&p[0][1]>=-1378&&p[0][1]<=-1313)continue
  if(name=='学明楼'||name=='学正楼'){quad(name,...P.find(q=>q[0]==name).slice(1),name=='学明楼'?1:-1);continue}
 
  const start=boxes.length,startW=windows.length

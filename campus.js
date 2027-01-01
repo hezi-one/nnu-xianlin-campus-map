@@ -180,10 +180,12 @@ function buildCampus(){
   f.shape([[-6,0],[-.9,0],[-.9,49.3],[-9.1,44.4],[-6,37.5]],0,5.3,0xe9dec9)
   f.shape([[1.7,0],[5.25,0],[5.25,53],[1.7,50.8]],0,5.3,C.stone)
   f.b(.35,42.2,0,2.8,7.3,5.2,C.edge)
-  f.glass(.35,22.4,.23,2.6,35.5,1.2,0x486773,0,0)
+  // The orbit reveals daylight between the two shafts, above and below the landing.
+  for(let k of [-1,1])f.rail(-9.28,k*4.8-1.75,5,k*4.8-1.75,22.18,.82,C.metal)
+  f.b(0,.14,7,16,.28,21,0xdacdb4)
   f.shape([[-9.7,22],[-7.4,16.8],[5.2,16.8],[5.2,22]],-1.75,10,C.concrete)
   f.roof(-2.25,22,-1.75,15,.34,10.3,C.metal)
-  f.rail(-9.4,3.25,5,3.25,22.1,.7)
+
   f.b(-8.6,8.56,-4,1.05,17.1,1.12)
   for(let j of [8,12])f.b(-7.5,j,-2.6,4.8,.7,4.8,C.concrete)
   f.b(2.45,34.05,1.8,12.5,.94,9.4,C.stone)
@@ -344,6 +346,12 @@ function buildCampus(){
   t.drum(0,.74,0,11.8,11.8,.18,0x558e8d,60)
   t.drum(0,.85,0,9.6,9.6,.5,0xccb7a8,60)
   t.drum(0,1.13,0,9.15,9.15,.18,0xc4a48a,60)
+  for(let k=-16;k<=16;k++){
+   const a=k*.092,q=t.move(11.2*sin(a),11.2*cos(a),a)
+   q.b(0,1.23,0,1.12,.45,1.13,C.white)
+   q.b(0,1.1,1.15,1.28,.25,1.24,C.concrete)
+  }
+  for(let j=-3;j<=3;j++)t.b(0,1.229,j*2,2*Math.sqrt(81-4*j*j),.015,.044,0xaa907b)
   for(let k=-4;k<=4;k++)t.tree(k*2,-Math.sqrt(11*11-4*k*k),1.07,0x648f45,.84,.55)
   const lawn=t.move(0,0,0,'起霞坡（情人坡）')
   view(lawn.n,...t.at(0,33),-.96,.78,147,5)
@@ -1007,6 +1015,10 @@ function buildCampus(){
    if(k%9===0)for(let j of [-1,1])f.beam(11*j,22.8,k,5*j,26.86,k,.27,C.white)
   }
   f.glass(0,26.34,0,21.68,.23,78,0xadc3c6,0,.54)
+  for(let k of [-1,1])for(let i=-5;i<=5;i++){
+   let x=40*k+i*4.8
+   f.b(x,33.02+(k>0?1.34:0),-3,.085,.06,51,0xb7afa4)
+  }
   for(let v=-24;v<=24;v+=12){
    for(let q of [-1,1]){
     f.b(q*2.5,2.38,v,4.52,.4,4.67,C.concrete)
@@ -1114,6 +1126,19 @@ function buildCampus(){
   view('16栋',-807,114,.83,.46,121,10)
   // Planted roundels and radial joints in the plaza tiles.
   f=new Frame('世纪广场',...axis(0,246),.35)
+  for(let i=0;i<=20;i++){
+   const a=PI*i/20
+   for(let k=0;k<3;k++){
+    const p=19+k*3,r=p+3,y=.82-k*.17
+    f.beam(p*cos(a),y,-p*sin(a),r*cos(a),y,-r*sin(a),.093,0x8d897f)
+   }
+  }
+  f.b(0,1.16,1,10,.32,3.2,0xbe8170)
+  for(let k=-1;k<=1;k++)f.b(3.7*k,6.8,1,.1,11,.1,C.metal)
+  for(let side of [-1,1]){
+   f.b(side*17.55,1.15,33,2,.28,48,0x795748)
+   for(let k=0;k<24;k++)f.b(side*17.55,1.53,10+k*2,1.66,.63,1.89,0x668643)
+  }
   for(let r of [20.6,23.6,26.2]){
    let pts=[]
    for(let i=0;i<=54;i++){
@@ -1153,6 +1178,75 @@ function buildCampus(){
    if(i%3===0)q.lamp(side*33,44+i*5,.18)
   }
  }
+
+ // North sector: local +v is the approach from Gate 8.
+ function northCampus(){
+  const entry=new Frame('8号门',-617,-1248,-.99)
+  replace.add(entry.n);entry.look(.18,.48,94,4);entry.clear(0,-37,46,154)
+  entry.b(0,.18,-37,36,.32,151,0x91928e)
+  for(let k of [-1,1]){
+   const booth=entry.move(k*18,0)
+   booth.b(0,2.55,0,9,5,11,C.white)
+   booth.glass(0,2.55,0,9.15,2.7,11.2,C.blue)
+   booth.roof(0,5.32,0,11.5,.52,13.5)
+   for(let u of [-4,4])booth.b(u,2.6,5.6,.45,5.2,.45)
+   entry.b(8*k,1.24,0,11,.15,.18,C.white)
+   for(let j=0;j<6;j++)entry.b(k*(3+j*1.8),1.24,.12,.68,.15,.09,0xbe513c)
+   for(let j=0;j<11;j++){
+    entry.tree(k*18,-19-j*8,3.9,0x538453)
+    entry.b(k*10,.37,-19-j*8,.15,.03,3.5,C.white)
+   }
+   for(let i=-5;i<=5;i++){
+    let a=i*3,b=10-Math.abs(a)*.57
+    entry.beam(a-b,.38,12-k*b,a+b,.38,12+k*b,.095,0xffdd76)
+   }
+  }
+  entry.b(0,.61,-59,10,.59,76,C.edge)
+  entry.b(0,.95,-59,9.4,.14,75,0x739c4b)
+  for(let i=0;i<15;i++)entry.tree(Math.sin(i)*2,-24-i*4.8,1.66,0x56804b,.86,1)
+  entry.b(0,.62,0,6,.59,7,0x759c53)
+  entry.shape([[-2.7,.9],[2.7,.9],[2.45,2.43],[.67,2.82],[-2.49,2.37]],2,1.07,C.stone)
+  entry.label('南京师范大学',0,1.81,2.59,4.3,.82,'#a06a2a',false)
+  const hall=new Frame('新北区大礼堂',-509,-1236,-.592)
+  replace.add(hall.n);hall.look(-1.85,.64,119,12);hall.clear(0,0,53,73)
+  hall.drum(0,10,-8,22.6,22.6,22,C.white,64)
+  hall.drum(0,21.2,-8,22.8,22.8,.54,C.edge,64)
+  hall.drum(0,21.67,-8,20,20,.53,0x98b3c4,64)
+  hall.drum(0,22,-8,19.65,19.65,.24,0xb5c7d4,64)
+  wing(hall,0,14,39,29,24,5,C.white,4)
+  hall.roof(0,24.8,14,38,.32,28,0x797976)
+  for(let i=-4;i<=4;i++)hall.b(4*i,25,14,.1,.22,28,C.dark)
+  for(let i=-3;i<=3;i++)hall.b(0,25,14+i*4,38,.22,.12,C.dark)
+  for(let k of [-1,1])hall.b(k*15,10.7,29,6,22,4,C.white)
+  for(let i=-16;i<=16;i++){
+   let a=PI+i*.095,q=hall.move(22.55*sin(a),-8+22.55*cos(a),a)
+   if(i> -1&&i<12){
+    q.glass(0,3.51,0,2.14,5.75,.35,C.blue)
+    q.b(0,3.34,.37,.27,6.65,.63,C.white)
+    q.roof(0,6.74,1.05,2.73,.43,3.11)
+    q.steps(0,4.82,2.68,7,.15,.55)
+   }
+   for(let h of [9,13,17])if(i%5!==0)q.glass(0,h,0,.89,1.05,.28,C.blue)
+   q.b(0,21.9,0,2.33,.9,.26,C.white)
+  }
+  const lib=new Frame('生地图书馆（南师大档案馆）',-469,-1347,-.99)
+  replace.add(lib.n);lib.look(.17,.37,113,12);lib.clear(0,0,74,55)
+  wing(lib,0,-6,61,31,23,5,C.cream,4)
+  wing(lib.move(-28,-15,-.58),-3,-1,34,25,20,5,C.white,4)
+  lib.b(0,.12,21,71,.25,28,C.concrete)
+  for(let i=-13;i<=13;i++){
+   let u=i*2.21,v=13-u*u*.004
+   const bay=lib.move(u,v,.008*u)
+   bay.glass(0,12,-2,2.33,21,4.4,C.blue)
+   for(let k of [-1,1])bay.b(k*.51,13,.46,.31,18,1.1,0x895e46)
+   for(let y of [5,9,13,17,21])bay.b(0,y,.23,2.26,.22,.4,C.edge)
+   if(i%3===0)bay.b(0,15,.99,.73,20.8,1.23,C.white)
+   bay.roof(0,25.4,-1,2.5,.62,6.1)
+  }
+  lib.roof(-12,5.15,16,28,.5,7,C.metal)
+  lib.steps(-12,21,29,6,.16,.48)
+ }
+ northCampus()
 
  teaching();arts();geography();library();gym();concert();moreDetails()
  const joists=new G.InstancedMesh(new G.BoxGeometry(),mat('white'),ribs.length)
