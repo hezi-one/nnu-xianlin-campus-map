@@ -9,17 +9,19 @@
 <meta name="description" content="在线探索南京师范大学仙林校区，搜索楼宇，查看三维建筑与四季校园。"><style>@media(max-width:760px){#summary{display:block;font-size:12px;margin:4px 0}}</style></head>
 <body>
 <canvas id="map" aria-label="仙林校区立体地图。拖动平移，右键旋转，滚轮缩放。" tabindex="0"></canvas>
+<dialog id="contact" aria-label="联系作者">
+ <form method="dialog"><button aria-label="关闭联系卡" class="close">×</button></form>
+ <span class="wordmark"><img src="hezi.png" alt="hezi · Images · Cities · Aesthetics"></span>
+ <p>仙林漫游 · 联系作者</p>
+ <div class="wechat">微信　<strong id="wechatID">hrx791135757</strong></div>
+ <button class="solid" id="copyID" aria-live="polite">复制微信号</button>
+</dialog>
 <div id="pins" aria-label="地图上的地点"></div>
 <header class="panel">
- <button class="brand" onclick="homeView()" title="回到主教学区">
-  <svg width="42" height="42" viewBox="0 0 44 44" fill="none" aria-hidden="true">
-   <rect width="44" height="44" rx="13" fill="#155246"/>
-   <g stroke="#fbf7db" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M6 13l12 2v14M38 13l-12 2v14M9 14v15h26V14M18 19h8M18 24h8M13 18v7m18-7v7M22 10v5M20 12h4M6 33h32"/>
-   </g>
-  </svg>
-  <span><b>仙林漫游</b><small>南京师范大学 · 仙林校区</small></span>
- </button>
+ <div class="brand">
+  <button id="signature" aria-label="hezi · 联系作者" title="联系作者 · 微信" aria-haspopup="dialog"><span class="wordmark"><img src="hezi.png" alt="hezi"></span></button>
+  <button class="homeTitle" onclick="homeView()" title="回到主教学区"><b>仙林漫游</b><small>南京师范大学 · 仙林校区</small></button>
+ </div>
  <div class="searchbox">
   <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.6"/><path d="M15.5 15.5l5 5"/></svg>
   <input id="query" aria-label="查找地点" placeholder="搜索楼宇、校门、风景" autocomplete="off" spellcheck="false" aria-controls="hits" aria-expanded="false">

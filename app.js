@@ -123,6 +123,7 @@ function avenue(){
 avenue()
 
 const site=buildCampus(),landY=makeRelief(),fixed=new Map();site.roofSlabs=[]
+site.framing=new Map()
 let dragging=false
 for(let [name,p,h] of B){
  if(site.replace.has(name))continue
@@ -138,15 +139,16 @@ for(let [name,p,h] of B){
  function slab(base,height,color){
  let geo=new G.ExtrudeGeometry(path,{depth:height,bevelEnabled:false});geo.rotateX(-Math.PI/2)
  let mesh=new G.Mesh(geo,mat(color));if(base===h)site.roofSlabs.push([mesh,color]);fixed.set(mesh,level);mesh.position.y=base;mesh.name=name;s.add(mesh);targets.push(mesh)}
+ slab(-2.9,3.02,0xbeb5a4)
  slab(.1,h,dorm?0xeed5b0:0xffeed5)
  slab(h,.9,dorm?0xb37b62:0xe6dcc9)
  p.forEach(([x,z],i)=>{
  let [a,b]=p[(i+1)%p.length],dx=a-x,dz=b-z,l=Math.hypot(dx,dz),rot=-Math.atan2(dz,dx)
  if(l<3)return
  box(x+dx/2,h+1,z+dz/2,l+.35,.8,1.1,rot,0xfff5e1)
- if(l<6)return
+ if(l<3.1)return
  for(let j=3;j<h-1;j+=4){
- let count=Math.floor(l/4)
+ let count=Math.max(1,Math.floor(l/4))
  for(let k=0;k<count;k++){let t=(k+.5)/count;windows.push([x+dx*t,j,z+dz*t,l/count*.69,2,.32,rot,rand()<.33?0x607983:0x78939b])}
  }
  if(name=='16栋'&&l>40){
@@ -164,6 +166,43 @@ for(let [name,p,h] of B){
  box(x,h+2.25,z,8,.3,5,rot,dorm?0xffd7aa:0xede7d9)
  if(rand()<.57)for(let j=-1;j<=1;j++)box(x+j*2,h+2.6,z-j*.65,1.65,.5,3.6,rot,0x799198)
  }}
+ if(name&& !site.views[name]){
+  const signed=p.reduce((sum,[x,z],i)=>{const [u,v]=p[(i+1)%p.length];return sum+x*v-z*u},0)
+  let front=null
+  for(let i=0;i<p.length;i++){
+   const [x,z]=p[i],[u,v]=p[(i+1)%p.length],l=Math.hypot(u-x,v-z)
+   const a=Math.atan2(Math.sign(signed)*(v-z),-Math.sign(signed)*(u-x))
+   const score=l*(1+.35*Math.cos(a-.35))
+   if(!front||score>front.score)front={x:(x+u)/2,z:(z+v)/2,a,l,score}
+  }
+  const {x,z,a,l}=front
+  const center=p.reduce(([u,v],[x,z])=>[u+x/p.length,v+z/p.length],[0,0])
+  const radius=Math.max(...p.map(([x,z])=>Math.hypot(x-center[0],z-center[1])))
+  const width=2.22*radius+h*.65
+  if(!site.framing.has(name)||site.framing.get(name).width<width)
+   site.framing.set(name,{x:center[0],z:center[1],a:a+.34,width:Math.max(54,width),y:h*.5})
+  const add=(u,y,v,w,H,d,c)=>{
+   namesByBox[boxes.length]=name
+   box(x+u*Math.cos(a)+v*Math.sin(a),y,z-u*Math.sin(a)+v*Math.cos(a),w,H,d,a,c)
+  }
+  if(l>9&&h>=5){
+   const dining=name.includes('食堂'),w=Math.min(l*.52,dining?17:dorm?6:10)
+   add(0,2,.22,w*.76,3.8,.42,0x517482)
+   add(0,4.06,1.32,w,.34,3,0xece2cf)
+   for(let k of [-1,1])add(k*w*.43,2,2.48,.34,4,.34,0xfff4db)
+   for(let j=0;j<3;j++)add(0,.11+j*.09,3.8-j*.48,w,.22+j*.18,.51,0xd4cabc)
+   if(dorm||dining){
+    for(let y=4.55;y<h;y+=4){
+     add(0,y, .53,l,.23,1.55,0xfff4e0)
+     add(0,y+.65,1.16,l,.61,.13,dining?0x748b89:0xe7d4b6)
+    }
+    for(let j=0;j<=Math.floor(l/4);j++)add(l*(j/Math.floor(l/4)-.5),h/2,.63,.18,h,1.37,0xfff7eb)
+   }else{
+    for(let k of [-1,1])add(k*w*.46,h*.5,.37,.5,h+1,.78,0xfff9ee)
+    for(let j=-1;j<=1;j++)add(w*.28*j,h+.97,.35,.24,1.52,2.3,0xe9dfd1)
+   }
+  }
+ }
  for(let i=start;i<boxes.length;i++)fixed.set(boxes[i],level)
  for(let i=startW;i<windows.length;i++)fixed.set(windows[i],level)
 }

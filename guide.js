@@ -103,6 +103,9 @@ function selectView(n){
  X=p[1];Z=p[2];angle=.35;tilt=.64;camOffset=9;span=fit(190);cam=ortho;fov=42
  if(spec){
   X=spec.x;Z=spec.z;angle=spec.a;tilt=spec.tilt;camOffset=spec.y;span=fit(spec.width)
+ }else if(site.framing?.has(n)){
+  const view=site.framing.get(n)
+  X=view.x;Z=view.z;angle=view.a;tilt=.54;span=fit(view.width);camOffset=view.y
  }else if(vistas[n]){
   const [d,t,h]=vistas[n];angle=d?.35:.68;tilt=t;camOffset=d?3:10;span=fit(h,1)
  }else if(n.includes('门')||n.includes('球场')||n.includes('栋')){camOffset=6;span=fit(126)}
@@ -291,7 +294,7 @@ document.addEventListener('pointerdown',e=>{
  if(!e.target.closest('header,#moods')&&($('hits').children.length||!$('choices').hidden))hideMenus()
 })
 document.addEventListener('keydown',e=>{
- if(e.target instanceof HTMLInputElement)return
+ if($('contact').open||e.target instanceof HTMLInputElement)return
  if(e.key==='Escape'){
   if(!$('choices').hidden)hideMenus()
   else if(photoMode)closePhotos()
@@ -370,4 +373,22 @@ onresize=()=>{
 r.setSize(innerWidth,innerHeight)
 homeView()
 $('status').hidden=true
+$('signature').onclick=()=>{
+ hideMenus();$('copyID').textContent='复制微信号';$('contact').showModal()
+}
+$('contact').onclick=e=>{
+ if(e.target===$('contact')){
+  const b=e.target.getBoundingClientRect()
+  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close()
+ }
+}
+$('copyID').onclick=async()=>{
+ const id=$('wechatID')
+ try{await navigator.clipboard.writeText(id.textContent);$('copyID').textContent='已复制微信号'}
+ catch{
+  const range=document.createRange();range.selectNodeContents(id)
+  const sel=getSelection();sel.removeAllRanges();sel.addRange(range)
+  $('copyID').textContent=document.execCommand('copy')?'已复制微信号':'请长按或手动复制'
+ }
+}
 

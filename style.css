@@ -142,3 +142,19 @@ body.comparing #info{left:calc(50% + var(--photoWidth)/2)}
  #hits{max-height:calc(100dvh - 114px)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.brand{gap:9px;padding:0}
+.homeTitle,#signature{padding:0;text-align:left}
+.homeTitle{padding-left:10px;border-left:1px solid #d5dcd2;border-radius:0}
+.wordmark{position:relative;display:block;width:78px;aspect-ratio:2.06;overflow:hidden;mix-blend-mode:multiply}
+.wordmark img{position:absolute;width:137%;left:-18.5%;top:-85%;height:auto}
+#contact{border:0;border-radius:23px;padding:32px 26px 24px;background:#faf9f6;color:#1c302d;text-align:center;width:min(345px,90vw);box-shadow:0 24px 90px #071b1955}
+#contact::backdrop{background:#10282370;backdrop-filter:blur(4px)}
+#contact .close{position:absolute;top:7px;right:7px}
+#contact .wordmark{width:68%;margin:10px auto 22px}
+#contact p{font-size:13px;color:#52655e;letter-spacing:2px}
+.wechat{border-top:1px solid #dee3dc;padding:17px 0;user-select:text}
+#wechatID{font-size:17px;letter-spacing:.5px}
+#copyID{width:100%;height:43px}
+@media(max-width:760px){.wordmark{width:54px}.brand{gap:6px}.homeTitle{padding-left:6px}.brand small{font-size:9px;letter-spacing:0}}
+@media(max-width:360px){.wordmark{width:44px}.brand small{font-size:8px}}
+@media(max-height:540px){body header{width:275px;display:flex;gap:7px}header .brand{display:block;margin:0}.homeTitle{display:none}.wordmark{width:51px}.comparing body header{display:none}}
