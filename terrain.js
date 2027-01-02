@@ -31,15 +31,34 @@ function makeRelief(){
  }
  for(let [x,z,a,w,d,h] of [
  [-617,-1248,-.99,54,96,-1],[-566,-1281,-.99,49,118,-1],[-509,-1236,-.592,62,77,-1],[-469,-1347,-.99,99,89,-1],
- [-61,154,.35,54,63,-4],[-459,-1423,0,82,57,-1],[-749,353,.35,120,184,-5],[-807,114,.35,84,65,-3],[-60,-165,.35,118,95,-5],
- [-713,69,.35,79,59,-3],[-207,-236,-.25,106,112,4],[-170,-122,.69,103,96,1],[-244,-183,.35,56,54,5],
+ [-61,154,.35,54,63,-4],[-459,-1423,0,82,57,-1],[-749,353,.35,120,184,-5],[-807,114,.35,84,65,-3],[-60,-165,.35,118,95,-5],[6,10,.334,110,166,-7.3],
+ [-713,69,.35,79,59,-3],[-207,-236,-.25,106,112,4],[-170,-122,.69,103,96,1],[-244,-183,.35,56,54,5],[-168,-209,0,51,54,4],
  [-184,-538,-1.08,199,273,0],[-234,-599,.555,144,130,0],[-109,-659,-.5,67,54,0],[-331,-473,-1.08,146,104,0],
  [-187,110,.35,83,99,-3],[-380,181,.35,83,99,-3],[-88,77,.35,98,107,-4],[-134,186,.35,92,65,-6],[-380,275,.35,113,63,-6],
+ [-643,330,.344,111,192,-5],[-812,220,.35,101,117,-3],[-100,-903,-.1,285,57,-2],[-46,-899,0,74,187,-2],
  [-407,-239,.35,47,49,22],[-359,-96,.35,181,78,1],
  [...axis(0,110),.35,269,174,1],[...axis(0,269),.35,88,109,-5],[-229,285,.35,90,109,-7]
  ])grade(x,z,a,w,d,h)
+ for(const [name,,p] of Geo.pitches){
+  let [a,b,c]=p,x=(a[0]+c[0])/2,z=(a[1]+c[1])/2
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+  grade(x,z,Math.atan2(a[1]-b[1],b[0]-a[0]),dist(a,b)+11,dist(b,c)+11,base(x,z),8)
+ }
  for(let i=0;i<p.count;i++)p.setZ(i,data[i])
- g.computeVertexNormals();plane.geometry.dispose();plane.geometry=g
+ g.computeVertexNormals()
+ // One shared vertex buffer, independent bounds for camera and shadow culling.
+ const tile=40
+ for(let row=0;row<N;row+=tile)for(let col=0;col<N;col+=tile){
+  const part=new G.BufferGeometry(),bounds=new G.Box3(),indices=[],pt=new G.Vector3()
+  for(const [key,attr] of Object.entries(g.attributes))part.setAttribute(key,attr)
+  for(let j=0;j<=tile;j++)for(let i=0;i<=tile;i++){
+   const k=(row+j)*(N+1)+col+i
+   bounds.expandByPoint(pt.fromBufferAttribute(p,k))
+   if(i<tile&&j<tile)indices.push(k,k+N+1,k+1,k+N+1,k+N+2,k+1)
+  }
+  part.setIndex(indices);part.boundingBox=bounds;part.boundingSphere=bounds.getBoundingSphere(new G.Sphere())
+  const mesh=new G.Mesh(part,plane.material);mesh.receiveShadow=true;plane.add(mesh)
+ }
  return (x,z)=>{
   const u=clamp((x+2000)/step,N-.0001),v=clamp((z+1860)/step,N-.0001)
   const i=Math.floor(u),j=Math.floor(v),k=i*1+j*401,a=u-i,b=v-j

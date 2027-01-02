@@ -172,7 +172,13 @@ function buildCampus(){
  function tower(){
   const f=new Frame('逐日塔（阳光塔）',-407,-239,.35-PI/2)
   replace.add(f.n);f.look(1.32,.22,110,27);f.clear(0,0,36,36)
-  f.drum(0,.18,0,14,14,.35,C.edge,40)
+  const path=new Frame('逐日塔登山步道',...axis(2.6,-81),.35)
+  path.look(.18,.86,117,4);path.clear(0,0,6.82,85)
+  f.floor([[-14,-6],[12,-8],[20,-2],[20,6],[11,11],[-9,9]],.16,0xcbbba8)
+  f.path([[12,.2,0],[23,.2,.5],[28,.2,1]],3.2,0xc3b5a0)
+  f.b(0,.18,0,15.34,.33,10.35,C.edge)
+  for(let k of [-1,1])f.b(-2.23,22.31,-1.75+k*5.07,15.2,.26,.23,0xb78669)
+  for(let k of [-1,1])f.b(-2.23+k*7.48,22.31,-1.75,.23,.26,10.27,0xb78669)
   f.b(0,2,0,14,4,8,C.concrete);f.glass(0,2.15,4.28,8,3.6,.6,C.sea)
   for(let x=-4;x<=4;x+=2)f.b(x,2,4.61,.11,4,.11,C.cream)
   f.roof(0,4.03,4.95,9.3,.35,3.3)
@@ -282,13 +288,13 @@ function buildCampus(){
  function lakesideHotel(){
   replace.add('仙林宾馆')
   const f=new Frame('仙林宾馆',-234,-599,.555)
-  f.look(-.19,.42,176,9);f.clear(0,-14,133,96)
+  f.look(-.32,.56,182,7);f.clear(0,-1,133,113)
   for(let [u,v,w,d,h] of [[10,-4,104,14,19],[-46,4,25,15,14],[-32,2,17,9,14],[1,-42,84,14,16]]){
    f.b(u,h/2,v,w,h,d,C.white)
    f.roof(u,h,v,w+1,.68,d+1,C.edge)
    f.b(u,h+.39,v,w-1.3,.2,d-1.6,C.roof)
    for(let k=2.6;k<h-1;k+=3.16)for(let i=-w/2+1.75;i<w/2;i+=3.42)f.glass(u+i,k,v,1.9,1.68,d+.16,C.blue)
-   for(let j=-w/2+5;j<w/2-2;j+=12)f.b(u+j,h+.9,v,4,1,2.8,C.cream)
+   for(let j=-w/2+5;j<w/2-2;j+=12)if(v!==-42||j<8)f.b(u+j,h+.9,v,4,1,2.8,C.cream)
   }
   f.glass(-5,8.2,6,25,14.4,9,0x528a91)
   for(let i=0;i<16;i++){
@@ -300,15 +306,81 @@ function buildCampus(){
   }
   f.drum(-6,15.45,5,11.5,11.5,.4,C.concrete,40)
   f.drum(-6,15.71,5,10.7,10.7,.15,0x88b8bd,40)
-  f.b(29,20.9,-5,19,4,7,C.white)
-  f.label('仙林宾馆',29,21,-1.4,15,2.6,'#6a4a39',false)
-  for(let j=0;j<26;j++){
-   let t=(j-12.5)*.084
-   let u=20+26*sin(t),v=9+20*cos(t)
-   f.b(u,.73,v,2.53,.43,2.3,0xb58560,t)
-   f.b(u,1.33,v+1.05,.09,1.27,.09,0x825d42)
-   f.b(u,2,v+1.05,2.51,.14,.14,0x986643,t)
+  f.b(-33,20.9,-5,19,4,7,C.white)
+  f.label('仙林宾馆',-33,21,-1.4,15,2.6,'#25786f',false)
+  // The central links enclose a planted patio. The north roof carries two rows of panels.
+  for(const u of [-30,4]){
+   f.b(u,5.1,-23,10.3,10.2,24.5,C.white)
+   f.glass(u,6.3,-23,10.45,4.55,22.5,0x80979d)
+   f.roof(u,10.42,-23,10.8,.42,25,C.cream)
+   for(let j=0;j<6;j++)f.b(u,10.85,-31+j*3.2,8.8,.42,1.8,C.metal)
   }
+  f.b(-13,.13,-23,24,.26,24,0xa7b879)
+  for(let j=-2;j<=2;j++)f.tree(-12+4*j,-22+3*cos(j*5),1.7,0x68854b)
+  for(let j=0;j<17;j++)for(let k of [-1,1]){
+   let u=12+j*1.62
+   f.b(u,17.26,-42+2.63*k,1.58,.21,5.02,0x455964)
+   f.b(u,17.05,-42+2.6*k,1.65,.25,.28,C.metal)
+  }
+  for(let j=-5;j<=5;j++)f.roof(-19+1.62*j,18.71,7.9,.55,.38,9.2,C.white)
+  for(let v of [4.8,11.4])f.b(-19,18.51,v,17.38,.47,.49,C.white)
+  for(let j=0;j<5;j++){
+   f.b(-7,.32+j*.155,24.35-j*.87,31,.38+j*.28,1.1,C.stone)
+  }
+  f.b(-7,.48,16.52,31,.96,8.4,C.edge)
+  f.b(-10,.25,30.6,42,.46,12.9,0xd3caba)
+  for(let j=-5;j<=5;j++)f.b(-10+j*3.6,.489,30.61,.072,.023,12.8,0xb5aa97)
+  for(let k of [-1,1]){
+   f.b(-7+k*14.5,1.23,17.51,3.5,.6,6.3,0x93a974)
+   f.tree(-7+k*14.5,17.71,2.3,C.pine,1.18,1.45)
+  }
+  // Both ends meet the bank. The two short landings project beyond the bend.
+  const curve=new G.CatmullRomCurve3([[8,25],[10,34],[15,40.4],[25,40.1],[36,35],[44,28],[48,19]].map(([u,v])=>new G.Vector3(u,.98,v)))
+  const rail=[]
+  for(let j=0;j<=64;j++){
+   let p=curve.getPointAt(j/64),dir=curve.getTangentAt(j/64),angle=Math.atan2(-dir.z,dir.x)
+   const q=f.move(p.x,p.z,angle)
+   q.b(0,.84,0,1.03,.28,2.7,j%3===0?0xa77958:0xb88860)
+   for(const k of [-1,1]){
+    if(k===1&&(j>=14&&j<=17||j>=27&&j<=30))continue
+    if(j%2===0)q.b(0,1.21,k*1.31,.135,1.8,.135,0x694932)
+    q.b(0,1.95,k*1.31,1.23,.13,.16,0x805839)
+    q.b(0,1.54,k*1.31,1.25,.071,.079,0x815b42)
+   }
+   if(j%5===0)q.b(0,.49,0,.19,.94,2.43,0x694732)
+   if(j===16||j===28)rail.push(q)
+  }
+  for(const [i,q] of rail.entries()){
+   const len=i?6.3:4.34
+   q.b(0,.83,len/2+1.22,3.64,.26,len+.22,0xba8c68)
+   for(let j=1;j<len/.52;j++)q.b(0,.968,1.23+j*.52,3.57,.012,.035,0x90674b)
+   for(let k of [-1,1])q.rail(k*1.74,1.25,k*1.74,len+1.18,.98,.97,0x80563c)
+   q.b(0,.83,len+2.56,i?10:5.45,.29,2.82,0xba8964)
+   const w=i?4.93:2.65
+   q.rail(-w,len+3.87,w,len+3.87,.98,.97,0x825734)
+   for(let k of [-1,1]){
+    q.rail(k*w,len+1.21,k*w,len+3.87,.98,.97,0x825734)
+    q.b(k*w,.51,len+2.5,.18,.85,.18,0x694932)
+   }
+  }
+  const island=f.move(-5,50,-.27)
+  island.floor([[-10,1],[-8,-1],[-1,-3],[3,-2.6],[8,-4.1],[11,.4],[9,2.82],[1,3.4],[-4,3.8]],.42,0x908f69)
+  for(let j=-3;j<=3;j++){
+   const u=j*2.67
+   island.tree(u,sin(u),1.7+.72*cos(u),j%2?0x879553:0x678644,1.08,.32)
+   for(let k of [-1,1])island.b(u,.42,k*(2.4+.38*cos(u)),2.32,.38,1.12,0x9f976e,u)
+  }
+  for(const [u,v] of [[-45,22],[-38,21],[-29,18],[16,22],[21,20],[27,17],[35,16],[42,15],[54,15],[62,15],[70,16]]){
+   f.tree(u,v,3.54,0x698e4d,1.21)
+   f.tree(u-2.43,v+2.61,1.56,0x6f9856,.94)
+  }
+  const raft=f.move(108,72,-.53)
+  for(let k of [-1,1]){
+   raft.b(0,.43,k*2.37,8.6,.39,.91,0x477dab)
+   raft.b(k*3.97,.43,0,.7,.39,4.9,0x4284aa)
+   raft.b(k*3.54,.94,0,.11,1.58,.12,C.metal)
+  }
+  for(let j=-2;j<=2;j++)raft.b(j*1.16,.54,0,.12,.09,4.22,C.metal)
  }
  function lake(){
   const name='采月湖(情人湖)',f=new Frame(name,0,0),poly=Geo.water.find(w=>w[0].startsWith('采月湖'))[1]
@@ -412,6 +484,87 @@ function buildCampus(){
   readingRoom();lakesideHotel()
  }
 
+ // Sample the bridge and both approaches on the mapped Sanjiang Road centreline.
+ // The deck and Xuelin Road must be independent at their crossing.
+ const roads=Geo.roads.map(([w,p])=>[w,p.slice()])
+ function overpass(){
+  const f=new Frame('学林恒力桥',-46,-899)
+  const at=([x,z],X,Z)=>x===X&&z===Z
+  const north=roads.find(([w,p])=>w===7&&at(p[p.length-1],-33.6,-944.1))
+  const mid=roads.find(([w,p])=>w===7&&at(p[0],-33.6,-944.1))
+  const south=roads.find(([w,p])=>w===7&&at(p[0],-43,-860.7))
+  if(!north||!mid||!south)return
+  const controls=[...north[1].slice(-3,-1),...mid[1],...south[1].slice(1,3)]
+  north[1].splice(-2);south[1].splice(0,2);mid[1]=[]
+  f.look(.64,.5,189,6)
+  // Interpolate horizontal bends while keeping a level span over both carriageways.
+  const bend=new G.CatmullRomCurve3(controls.map(([x,z])=>new G.Vector3(x-f.x,0,z-f.z)))
+  const deck=[],steps=86
+  for(let i=0;i<=steps;i++){
+   const u=i/steps,p=bend.getPointAt(u),dir=bend.getTangentAt(u)
+   const a=Math.atan2(dir.x,dir.z),q=f.move(p.x,p.z,a)
+   let t=Math.min(1,u/.37,(1-u)/.415)
+   let y=.162+7.45*t*t*(3-2*t)
+   const pt=(side,dy)=>[p.x+side*dir.z,y+dy,p.z-side*dir.x]
+   deck.push({pt,y,q})
+   if(i%4===0)q.clear(0,0,14,10)
+   if(i<3||i>steps-3)continue
+   for(const k of [-1,1]){
+    q.b(k*5.25,y+.83,0,.14,1.19,.16,C.cream)
+    if(i%2===0)q.b(k*5.23,y+.44,0,.28,.6,.33,C.concrete)
+    if(i%12===6){
+     q.b(k*5.02,y+3.29,0,.12,6.2,.12,C.dark)
+     q.beam(k*5.02,y+6.35,0,k*4.14,y+6.64,0,.1,C.dark)
+     q.glass(k*4.11,y+6.59,0,.73,.175,.38,C.white,0,1.5)
+    }
+   }
+   // No supports in the through lanes below.
+   if([19,29,52,63,72].includes(i)){
+    let height=y-1.05
+    if(height>1.4){
+     q.b(0,height-.45,0,9.2,.95,1.35,C.concrete)
+     for(const k of [-1,1]){
+      q.b(k*2.62,height*.5-.55,0,1.14,height+.6,1.13,0xc0bbaa)
+      q.b(k*2.62,.26,0,2.21,.68,2.08,C.concrete)
+     }
+    }
+   }
+  }
+  function strip(x1,y1,x2,y2,color){
+   const vs=[],idx=[]
+   for(const {pt} of deck){
+    const k=vs.length/3
+    vs.push(...pt(x1,y1),...pt(x2,y2))
+    if(k)idx.push(k-2,k,k-1,k-1,k,k+1)
+   }
+   const g=new G.BufferGeometry()
+   g.setAttribute('position',new G.Float32BufferAttribute(vs,3));g.setIndex(idx);g.computeVertexNormals()
+   f.mesh(g,color)
+  }
+  strip(-5.45,0,5.45,0,0x9d9d95)
+  strip(5.15,-1.1,-5.15,-1.1,0xb8b4ab)
+  strip(-.065,.023,.065,.023,0xffecb1)
+  for(let k of [-1,1]){
+   strip(k*5.45,0,k*5.15,-1.1,0xd5cfc3)
+   strip(k*4.18,.24,k*5.45,.24,0xe5e0d3)
+   strip(k*4.18,0,k*4.18,.24,C.concrete)
+   strip(k*3.71,.026,k*3.84,.026,C.white)
+   for(let j=3;j<steps-3;j++)for(const h of [.61,.97,1.4]){
+    f.beam(...deck[j].pt(k*5.25,h),...deck[j+1].pt(k*5.25,h),h===1.4?.122:.064,h===1.4?C.white:C.metal)
+   }
+  }
+  for(const j of [10,steps-10]){
+   const {q,y}=deck[j]
+   q.b(0,(y-1)*.5,0,10.4,y-.8,1.4,C.concrete)
+  }
+  // Grassed abutments end at the piers on either bank.
+  for(let j=0;j<steps;j++){
+   const {pt,q,y}=deck[j]
+   if(j>17&&j<69||y<1)continue
+   q.b(0,(y-1.04)*.5-.13,0,10.23,Math.max(.12,y-.74),2.4,0xbeb9a9)
+  }
+ }
+ overpass()
  function sports(){
   function tile(f,w,d,fn){
    const scale=Math.min(16,1536/Math.max(w,d))
@@ -435,10 +588,10 @@ function buildCampus(){
      c.beginPath();c.arc(hw,hw,r,PI,tau);c.arc(hw,d-hw,r,0,PI);c.closePath()
      if(color){c.fillStyle=color;c.fill()}else c.stroke()
     }
-    pill(2,blue?'#377eb8':'#c66651')
+    pill(2,blue?'#416f9f':'#c66651')
     c.lineWidth=.115;c.strokeStyle='#f9e4c5'
     for(let j=0;j<=8;j++)pill(2+j*1.17)
-    pill(11.57,blue?'#5a97bf':'#b45d49')
+    pill(11.57,blue?'#587fa7':'#b45d49')
     for(let j=0;j<9;j++){
      line(2,d-hw-j*1.4,11.5,d-hw-j*1.4)
      line(w-11.5,hw+j*1.4,w-2,hw+j*1.4)
@@ -446,7 +599,7 @@ function buildCampus(){
     c.fillStyle='#569b67';c.fillRect(hw-fieldW/2-1.3,hd-fieldD/2-1.2,fieldW+2.6,fieldD+2.4)
     c.translate(hw,hd)
     for(let j=0;j<12;j++){
-     c.fillStyle=j%2?'#6ead70':'#76b579';c.fillRect(-fieldW/2,-fieldD/2+j*fieldD/12,fieldW,fieldD/12+.03)}
+     c.fillStyle=blue?(j%2?'#92a563':'#99ad6e'):(j%2?'#6ead70':'#76b579');c.fillRect(-fieldW/2,-fieldD/2+j*fieldD/12,fieldW,fieldD/12+.03)}
     c.strokeStyle='#fffde9';c.lineWidth=.2
     c.strokeRect(-fieldW/2,-fieldD/2,fieldW,fieldD);line(-fieldW/2,0,fieldW/2,0);arc(0,0,8.7);arc(0,0,.32)
     for(let i=0;i<2;i++){
@@ -472,18 +625,20 @@ function buildCampus(){
   }
   function courts(f,w,d,sport,nx,nz){
    const dw=w/nx,dd=d/nz
-   let isTennis=sport=='tennis',isVolley=sport=='volleyball'
+   let isTennis=sport=='tennis',isVolley=sport=='volleyball',badminton=sport==='badminton'
    tile(f,w,d,(c,line,arc)=>{
-    c.fillStyle=isTennis?'#589e85':isVolley?'#428e9a':'#398d73';c.fillRect(0,0,w,d)
+    c.fillStyle=isTennis?'#589e85':isVolley?'#428e9a':badminton?'#3c7569':'#367b6b';c.fillRect(0,0,w,d)
     for(let x=0;x<nx;x++)for(let z=0;z<nz;z++){
      c.save();c.translate(dw*(x+.5),dd*(z+.5))
      let a=dw*.414,b=dd*.418;c.lineWidth=.123;c.strokeStyle='#fffce5'
-     c.fillStyle=isTennis?'#5797be':isVolley?'#bd785d':'#48a67e'
+     c.fillStyle=isTennis?'#5797be':isVolley?'#bd785d':badminton?'#437f70':'#409478'
      c.fillRect(-a,-b,a*2,b*2);c.strokeRect(-a,-b,a*2,b*2)
      line(-a,0,a,0)
      if(isTennis){
       for(let j of [-1,1]){line(a*.72*j,-b,a*.72*j,b);line(-a*.72,b*.55*j,a*.72,b*.55*j)}
       line(0,-b*.55,0,b*.55)
+     }else if(badminton){
+      for(let k of [-1,1]){line(k*a*.83,-b,k*a*.83,b);line(-a,k*b*.29,a,k*b*.29);line(-a,k*b*.87,a,k*b*.87);line(0,k*b*.29,0,k*b)}
      }else if(isVolley){for(let j of [-1,1])line(-a,b*.33*j,a,b*.33*j)}
      else{
       arc(0,0,1.65)
@@ -499,8 +654,8 @@ function buildCampus(){
    })
    for(let x=0;x<nx;x++)for(let z=0;z<nz;z++){
     let u=-w*.5+dw*(x+.5),v=-d*.5+dd*(z+.5)
-    if(isTennis||isVolley){
-     let h=isTennis?1.3:2.54
+    if(isTennis||isVolley||badminton){
+     let h=isTennis?1.3:badminton?1.55:2.54
      for(let k of [-1,1])f.b(u+k*dw*.46,.18+h/2,v,.11,h,.11,C.cream)
      f.b(u,h+.16,v,dw*.92,.084,.12,C.white)
      for(let j=1;j<6;j++)f.b(u,h+.16-j*.17,v,dw*.92,.037,.045,C.dark)
@@ -525,6 +680,81 @@ function buildCampus(){
     }
    }
   }
+  // The east field has a fenced striped pitch and a separate open practice area.
+  function eastPitch(f,w,d){
+   const fw=68,fd=103,cx=w/2,cz=d-fd/2-5,center=cz-d/2
+   tile(f,w,d,(c,line,arc)=>{
+    c.fillStyle='#849561';c.fillRect(0,0,w,d)
+    let seed=41
+    const noise=()=>(seed=seed*16807%2147483647)/2147483647
+    for(let j=0;j<1650;j++){
+     c.fillStyle=j%2?'rgba(191,157,92,.21)':'rgba(90,123,68,.18)'
+     c.fillRect(noise()*w,noise()*(d-fd-8),noise()*3.4,noise()*2.3)
+    }
+    for(let j=1;j<10;j++){c.fillStyle='#acac77';c.fillRect(w*j/10,1,.16,d-fd-10)}
+    const back=cz-fd/2-4
+    c.fillStyle='#d0caaa';c.fillRect(0,back-.8,w,.9)
+    c.fillStyle='#437b4c';c.fillRect(0,back,w,d-back)
+    for(let j=0;j<22;j++){
+     c.fillStyle=j%2?'#63a257':'#92ba5f';c.fillRect(.8,back+j*(d-back)/22,w-1.6,(d-back)/22+.04)
+    }
+    c.translate(cx,cz);c.lineWidth=.19;c.strokeStyle='#fffce9'
+    c.strokeRect(-fw/2,-fd/2,fw,fd);line(-fw/2,0,fw/2,0);arc(0,0,9.15);arc(0,0,.28)
+    for(let k=0;k<2;k++){
+     c.rotate(PI)
+     c.strokeRect(-20.15,-fd/2,40.3,16.5);c.strokeRect(-9.16,-fd/2,18.32,5.5)
+     arc(0,-fd/2+11,.19);arc(0,-fd/2+11,9.15,.646,PI-.646)
+     arc(-fw/2,-fd/2,1.1,0,PI/2);arc(fw/2,-fd/2,1.1,PI/2,PI)
+    }
+   })
+   const a=f.move(0,center)
+   for(let k of [-1,1]){
+    let z=k*fd/2
+    for(let side of [-1,1]){
+     a.b(side*3.66,1.42,z,.13,2.47,.13,C.white)
+     a.beam(side*3.66,2.63,z,side*3.66,.23,z+k*2,.1,C.white)
+    }
+    a.b(0,2.63,z,7.42,.13,.13,C.white)
+    for(let j=-6;j<=6;j++)a.beam(j*.56,2.63,z,j*.56,.22,z+k*2,.04,C.cream)
+    for(let j=0;j<4;j++)a.b(0,.24+.52*j,z+k*(2-.43*j),7.32,.044,.044,C.white)
+    for(let j=0;j<=24;j++)a.b(k*(w/2-.5),2.58,-55+j*4.58,.14,4.85,.14,0x295242)
+    for(let j=0;j<=20;j++)a.b((w-1)*(j/20-.5),2.58,k*55,.14,4.85,.14,0x295242)
+    for(let y of [1,2.95,4.95]){
+     a.b(k*(w/2-.5),y,0,.12,.092,110,0x297257)
+     a.b(0,y,k*55,w-.95,.092,.12,0x297257)
+    }
+    for(let j of [-1,0,1]){
+     a.b(k*(w/2-.32),8.2,j*44,.3,16.4,.3,C.metal)
+     a.glass(k*(w/2-.32),16.4,j*44,.8,1.32,4,C.cream,0,1.45)
+    }
+    for(let j=0;j<=10;j++)f.tree(k*(w/2+3.65),d*(j/10-.5),3.38+.48*cos(j),0x628747,1.24)
+   }
+   const post=f.move(-w*.21,-d/2+16,PI/2)
+   for(let j of [-1,1])post.b(j*3.65,1.44,0,.15,2.5,.15,C.white)
+   post.b(0,2.68,0,7.46,.16,.16,C.white)
+   f.look(-2.87,.73,227,1)
+  }
+  function westCourts(){
+   const f=new Frame('西区球场',-812,220,.35)
+   f.look(-.61,.91,163,2);f.clear(-3,-1,95,112)
+   f.b(-3,.083,0,87.5,.155,105,0x777d72)
+   courts(f.move(-3,17),84,65,'basketball',5,2)
+   courts(f.move(-27.5,-34),34.5,34,'tennis',2,1)
+   courts(f.move(15,-39),47,22,'badminton',5,1)
+   courts(f.move(20,-22.5,PI/2),10,37,'badminton',1,2)
+   const booth=f.move(-4,-21)
+   booth.b(0,1.86,0,7.5,3.58,8.4,C.stone)
+   booth.roof(0,3.83,0,8.2,.4,9.3,C.cream)
+   booth.b(0,4.1,0,7.6,.16,8.6,C.edge)
+   booth.glass(0,2.25,0,5.45,1.86,8.58,C.glass)
+   booth.b(0,2.25,0,.22,1.88,8.7,C.cream)
+   booth.roof(0,3.64,4.88,8.3,.17,1.54)
+   for(let j=-4;j<=4;j++){
+    f.tree(-51,j*11,2.55+.55*cos(j),0x527e51,1.17)
+    f.tree(j*10,55,2.76+.48*sin(j),0x789655,1.24)
+   }
+  }
+  westCourts()
   for(let [name,sport,p,area] of Geo.pitches){
    const [A,B,C1]=p,distance=(a,b)=>hypot(a[0]-b[0],a[1]-b[1])
    const [x,z]=[(A[0]+C1[0])/2,(A[1]+C1[1])/2],w=distance(A,B),d=distance(B,C1)
@@ -535,7 +765,19 @@ function buildCampus(){
    const f=new Frame(name,x,z,ang),W=Math.min(w,d),D=Math.max(w,d)
    f.clear(0,0,W+10,D+10)
    if(area>7500){
-    track(f,W,D,name=='东区运动场');f.look(.21,.93,D*1.45,1)
+    if(name==='东区运动场')eastPitch(f,W,D)
+    else {
+     const west=name==='西区田径场'
+     track(f,W,D,west);f.look(.21,.93,D*1.45,1)
+     if(west){
+      for(let j of [-1,0,1]){
+       const q=f.move(j*15.4,-D/2+3.1)
+       for(let k of [-1,1])for(let i of [-1,1])q.b(i*6.7,1.67,k*1.71,.16,3.2,.16,C.cream)
+       q.roof(0,3.44,0,14.6,.32,4.6,0x5088af)
+       for(let i=0;i<2;i++)q.b(0,.58+i*.46,.63-i*1.47,13.6,.53,.84,0x99c3cd)
+      }
+     }
+    }
    }else{
     let nx=Math.max(1,Math.round(W/16)),nz=Math.max(1,Math.round(D/31))
     if(sport=='volleyball'){nx=1;nz=3}
@@ -693,23 +935,30 @@ function buildCampus(){
    const next=i=>poly[(i+1)%poly.length]
    const sign=Math.sign(poly.reduce((t,[x,z],i)=>t+x*next(i)[1]-z*next(i)[0],0))
    const path=new G.Shape(poly.map(([x,z])=>new G.Vector2(x,-z)))
-   const top=dining?13.5:16.45
+   const top=dining?10.38:16.45
    const solid=(y,h,c)=>{
     let g=new G.ExtrudeGeometry(path,{depth:h,bevelEnabled:false})
     g.rotateX(-PI/2);return world.mesh(g,c,0,y)
    }
-   solid(-2.5,top+2.5,C.white)
-   const roof=solid(top,.21,mat(C.roof));snowMesh.push([roof,C.roof])
+   const piloti=!dining&&poly[0][0]>-210
+   if(piloti){
+    solid(3.54,top-3.54,C.white)
+    for(const [x,z] of [[-193,-196],[-192,-203],[-191,-213],[-190,-222],[-186,-231],[-179,-239],[-176,-246],[-178,-253]]){
+     world.b(x,1.78,z,6,3.54,8.31,C.stone,z< -225?-.79:-.14)
+    }
+   }else solid(-2.5,top+2.5,C.white)
+   const roofColor=dining?0x5a5a60:C.roof,roof=solid(top,.21,mat(roofColor));snowMesh.push([roof,roofColor])
    poly.forEach(([x,z],i)=>{
     const [X,Z]=next(i),w=hypot(X-x,Z-z)
     const f=new Frame(name,(x+X)/2,(z+Z)/2,Math.atan2(sign*(Z-z),-sign*(X-x)))
     f.b(0,top+.39,0,w+.22,.58,.34,C.cream)
-    f.b(0,.43,0,w+.15,.86,.26,C.concrete)
+    if(!piloti)f.b(0,.43,0,w+.15,.86,.26,C.concrete)
     if(w<3.75||(!dining&&i===0&&x>-210))return
     const corridor=!dining&&x>-202&&x< -170&&z> -239&&i>=1&&i<=6
     const bays=Math.max(1,Math.round(w/(dining?3.75:3.32)))
-    for(let j=0;j<(dining?3:4);j++){
-     let h=dining?4.5:4.1,y=j*h+h*.53
+    for(let j=0;j<(dining?2:4);j++){
+     if(!j&&piloti)continue
+     let h=dining?5.19:4.1,y=j*h+h*.53
      for(let k=0;k<bays;k++){
       let u=(k+.5)*w/bays-w/2,b=w/bays*(dining?.86:.68)
       f.glass(u,y,.09,b,dining?2.95:2.1,.18,dining?0x638994:0x65828b)
@@ -731,22 +980,43 @@ function buildCampus(){
  function diningHall(){
   const f=new Frame('西区食堂',-713,69,.35)
   followOutline(f.n,true)
-  f.look(.23,.53,107,7);f.clear(0,0,70,52)
+  f.look(-.47,.51,118,6);f.clear(0,4,71,58)
   f.b(0,.12,24,60,.24,13,0xd6c3aa)
-  for(let side of [-1,1]){
-   let q=f.move(side*19.8,24.42)
-   q.glass(0,2.15,0,5.8,3.86,.5,C.blue)
-   for(let k=-2;k<=2;k++)q.b(k*1.35,2.14,.33,.11,3.9,.1,C.edge)
-   q.roof(0,4.43,1.52,10,.48,4.97,C.cream)
-   for(let k of [-1,1])q.b(k*4.31,2.24,3.4,.39,4.49,.39,C.metal)
-   q.steps(0,5.61,9,4,.12,.46)
-   f.b(side*18,14.99,-5,11,2.8,12,C.edge)
-   f.roof(side*18,16.47,-5,11.7,.31,12.7,C.cream)
-   for(let k=-2;k<=2;k++)f.b(side*18+k*1.81,15.1,1.05,1.47,1.45,.24,C.metal)
+  // Two main storeys, a deep central bay and raised service rooms at the rear.
+  const middle=f.move(0,18.24)
+  middle.b(0,5.72,0,9.66,11.44,.93,C.cream)
+  middle.glass(0,5.87,.55,6.94,9.04,.34,0x65818a)
+  for(let k=-2;k<=2;k++)middle.b(k*1.54,5.56,.74,.12,9.21,.16,C.edge)
+  for(let y of [4.76,7.66])middle.b(0,y,.74,7.16,.21,.16,C.cream)
+  middle.roof(0,5.02,1.77,9.4,.37,3.45,C.stone)
+  middle.b(0,10.51,.71,10.6,2.01,.44,C.cream)
+  middle.label('西区食堂',0,10.49,.96,8.38,1.58,'#88452d',false)
+  for(let j of [-1,1]){
+   const q=f.move(j*18,22.88)
+   q.b(0,5.13,.14,5.56,10.41,1.13,0xc2876f)
+   q.glass(0,2.41,.89,4.62,4.05,.41,C.blue)
+   q.glass(0,7.52,.82,3.69,3.92,.41,0x5b787e)
+   for(let k=-1;k<=1;k++)q.b(k*1.36,5.11,1.15,.11,8.96,.14,C.edge)
+   q.roof(0,4.83,1.91,7.7,.37,4,C.white)
+   for(let k of [-1,1])q.b(k*3.45,2.42,3,.39,4.86,.39,C.stone)
+   q.steps(0,5.62,7.5,4,.12,.46)
+   for(let k=0;k<5;k++){
+    f.b(j*(5.35+k*2.11),5.3,18.75,.24,10.6,.86,C.stone)
+    f.b(j*(5.35+k*2.11),5.17,18.62,1.83,1.02,.3,0x9a6256)
+   }
+   const rear=f.move(j*14,-11.32)
+   rear.b(0,11.67,0,14.12,2.4,7.63,C.edge)
+   rear.roof(0,13.03,0,14.61,.37,8.17,C.cream)
+   for(let k=-2;k<=2;k++)rear.b(k*2.26,11.7,3.9,1.64,1.41,.22,C.metal)
+   rear.b(0,10.91,7.77,20.5,.55,.94,C.metal)
+   for(let k=-2;k<=2;k++){
+    rear.b(k*4.1,11.05,6.5,.94,.79,3.3,C.concrete)
+    rear.b(k*4.1,11.31,9.6,1.54,1.21,2.16,C.edge)
+    rear.b(k*4.1,11.98,9.6,1.12,.16,1.37,C.metal)
+   }
+   f.b(j*8.75,.32,24.1,8.6,.45,2.4,C.edge)
+   for(let k=-2;k<=2;k++)f.tree(j*8.75+k*1.56,24.1,1.03,C.pine,.85,.37)
   }
-  f.b(0,9,18.21,14,2.41,.62,C.cream)
-  f.label('西区食堂',0,9,18.56,9,1.77,'#814726',false)
-  for(let k=-2;k<=2;k++)f.tree(k*4,25,1.21,C.pine,.95,.24)
  }
  function arts(){
   diningHall()
@@ -768,6 +1038,51 @@ function buildCampus(){
    end.move(7,-6,PI/2).roof(0,17.32,0,4.7,.39,4.5)
    for(let k=0;k<5;k++)end.b(6.82,9,-4-k*.73,.56,14.64,.18,C.white)
    view(f.n,-205,-229,.32,.63,139,8)
+   // The pond reaches under the covered gallery on the eastern wing.
+   const water=new Frame(f.n,0,0)
+   const rim=[[-184.4,-215],[-178,-225],[-171,-231],[-166,-233],[-159,-230],[-152,-221],[-146,-214],[-145,-209],[-148,-201],[-154,-194],[-164,-189],[-171,-186],[-176,-188],[-181,-194],[-185,-199],[-186,-206]]
+   const surface=water.floor(rim,.255,0x507b69)
+   painted.push(surface)
+   water.path(rim.map(([x,z])=>[x,.3,z]),1.05,0xbab7a8,true)
+   const pad=new Frame(f.n,-183.5,-207,1.44)
+   pad.b(0,.43,0,17.2,.34,11.58,C.concrete)
+   pad.b(0,.61,0,16.89,.13,11.23,0x909c89)
+   for(let k of [-1,1]){
+    pad.b(8.4*k,.69,0,.22,.26,11.34,C.white)
+    pad.b(5.8*k,2.12,-.16,.61,3.35,.61,C.white)
+   }
+   pad.b(0,.69,5.66,16.83,.27,.22,C.white)
+   for(let i=0;i<52;i++){
+    const t=i*2.4,rad=Math.sqrt(i/52)
+    const x=-165+rad*13*cos(t),z=-208+rad*17*sin(t)
+    for(let j=0;j<4;j++){
+     const size=.53+.19*sin(j*3+i)
+     water.b(x+1.19*cos(j*1.6+i),.29+.023*j,z+1.13*sin(j*1.6+i),size,.065,size*.83,t>22?0x799955:0x94a457,t+j)
+    }
+    if(i%6===0)water.b(x,.42,z,.32,.15,.37,0xf2b3af,t)
+   }
+   for(const [x,z] of [[-185,-191],[-172,-182],[-160,-187],[-150,-193],[-159,-235],[-165,-237]]){
+    water.tree(x,z,3.1,0x658e48,1.36)
+    for(let j=0;j<9;j++){
+     const t=j*tau/9
+     water.b(x+2.7*sin(t),3.5+cos(4*t),z+2.7*cos(t),.33,4.1,.22,0x84a350,t)
+    }
+   }
+   // Light service screens and roof joints follow the curved outer wall.
+   const galleryWing=B.find(([n,p])=>n===f.n&&p[0][0]>-210)[1]
+   for(let j=1;j<=6;j++){
+    const [x,z]=galleryWing[j],[X,Z]=galleryWing[j+1]
+    const q=new Frame(f.n,(x+X)/2,(z+Z)/2,Math.atan2(z-Z,X-x))
+    const length=hypot(X-x,Z-z)
+    q.b(0,16.83,-1.6,length,.27,.18,C.metal)
+    for(let u=-length/2+1.35;u<length/2;u+=3.32){
+     q.b(u,14.44,.67,.17,5.7,1.38,C.cream)
+     if(j!==5)for(let y of [6.65,10.71,14.77]){
+      q.b(u,y,1.33,1.06,.6,.58,C.edge)
+      q.b(u,y,1.65,.57,.39,.07,C.metal)
+     }
+    }
+   }
    // Small sculpture stands around the entrance.
    let court=f.move(-2,44)
    court.b(0,.15,0,22,.26,9,0xdac7b0)
@@ -944,10 +1259,33 @@ function buildCampus(){
    f.b(k*10,4.74,-30.55,3,9.5,5,C.white)
   }
   f.roof(0,9.65,-30.7,23.1,.5,4.93)
+  // Glazed enclosure above the stair, set back from the main facade.
+  for(let z of [-3,1.1,5.2,9.3])f.b(0,25.74,z,53,.29,.3,C.white)
+  for(let u=-22;u<=22;u+=5.5){
+   f.b(u,24.37,8.31,.36,3.05,.38,C.cream)
+   f.b(u,25.97,3.1,.34,.25,13.1,C.white)
+  }
+  for(let j of [-1,1]){
+   for(let k=0;k<12;k++)f.b(j*(35.5+2.95*k),31.5,9.57,.29,2.46,.47,C.cream)
+   // Recessed forecourt strips to either side of the lower stairs.
+   const bay=f.move(j*17.56,23.84)
+   bay.b(0,.26,0,11.4,.3,11.81,C.concrete)
+   bay.b(0,.432,0,10.9,.12,11.29,0x608481)
+   for(let k of [-1,1]){
+    bay.b(5.53*k,.557,0,.27,.21,11.7,C.stone)
+    bay.b(0,.557,5.72*k,11.3,.21,.22,C.stone)
+   }
+   for(let u of [-3.8,3.8])for(let v of [-4.3,0,4.3]){
+    bay.b(u,.73,v,1.69,.5,1.73,0xba9c80)
+    bay.tree(u,v,.83,C.pine,.78,.83)
+   }
+   for(let i=0;i<9;i++)f.b(j*(13.6+4.01*i),4.03,12,.067,.08,11.63,0xb8aa97)
+   for(let k=0;k<7;k++)f.tree(j*(54.43+3.6*k),22.25,3.22+.61*cos(k),0x406b49,1.16)
+  }
   f.b(0,.11,31,81,.22,14,0xd9b09b)
   f.b(0,.97,35,33,1.94,1.26,0x9b9589)
   f.label('敬文图书馆',0,1.09,35.7,18.8,1.73,'#f5edda',false,0,true)
-  for(let j of [-1,1])for(let i=0;i<6;i++){
+  for(let j of [-1,1])for(let i=2;i<6;i++){
    const u=j*(18+i*4.44)
    f.tree(u,32.2,1.62,0x608a4e,.92)
    f.tree(u,23,2.27,0x56804e,.95)
@@ -1328,6 +1666,6 @@ function buildCampus(){
   return false
  }
  const newFrameSlope=new Frame('',...Geo.stage,-1.08)
- return {views,replace,clear,lighting,renderLake,panes,snow,joists,ribsID,painted,litSigns}
+ return {views,replace,roads,clear,lighting,renderLake,panes,snow,joists,ribsID,painted,litSigns}
 }
 

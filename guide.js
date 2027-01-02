@@ -1,6 +1,6 @@
 // Interaction is event-driven. A still miniature uses no requestAnimationFrame loop.
-const points=['敬文图书馆','采月湖','1号主校门','逐日塔','西区体育馆','北区田径场','新北食堂','德风园书房','东区运动场','学正楼','西区食堂','学明楼','起霞坡','行远楼','原美楼','广乐楼','学海楼','东区食堂','厚生楼','行建楼','行敏楼','东区球场','音乐厅','仙林宾馆','西区田径场','天工楼','北区食堂','南区食堂','校医院','音乐台','喷泉','世纪广场','敬文鼎','格物楼','敬文广场','化成楼','美术学院','学思楼','西区大活','16栋','植物园']
-const nicknames={'学正楼':'学政楼','1号主校门':'1号门 一号门 正门 南门 主校门','2号门':'二号门','4号门':'四号门','8号门':'八号门','南师大老北门（6号门）':'六号门 北门','16栋':'西苑16栋 西区16栋','西区体育馆':'体育中心 体育馆','逐日塔（阳光塔）':'逐日塔 阳光塔','敬文图书馆':'图书馆 敬图','采月湖(情人湖)':'采月湖 情人湖 湖畔','起霞坡（情人坡）':'起霞坡 情人坡 大草坪','音乐台':'水上舞台','人物石刻':'校训石','喷泉':'世纪广场喷泉','东区运动场':'东区田径场 东操 蓝色跑道','东区球场':'东区网球场 东区篮球场 东区球场','西区大活':'大学生活动中心','行远楼 地理科学学院':'地科院 行远楼','美术学院':'美术与设计实验教学示范中心','德风园书房':'湖畔书店 德风书房 书店 咖啡','新北区大礼堂':'礼堂 大礼堂 新北礼堂','生地图书馆（南师大档案馆）':'档案馆 生地图书馆 新北图书馆'}
+const points=['敬文图书馆','采月湖','1号主校门','逐日塔','西区体育馆','北区田径场','新北食堂','德风园书房','东区运动场','学正楼','西区食堂','学明楼','起霞坡','行远楼','原美楼','广乐楼','学海楼','东区食堂','厚生楼','行建楼','行敏楼','东区球场','音乐厅','仙林宾馆','西区田径场','天工楼','北区食堂','南区食堂','校医院','音乐台','喷泉','世纪广场','敬文鼎','格物楼','敬文广场','化成楼','美术学院','学思楼','西区球场','学林恒力桥','逐日塔登山步道','西区大活','16栋','植物园']
+const nicknames={'学正楼':'学政楼','1号主校门':'1号门 一号门 正门 南门 主校门','2号门':'二号门','4号门':'四号门','8号门':'八号门','南师大老北门（6号门）':'六号门 北门','16栋':'西苑16栋 西区16栋','西区体育馆':'体育中心 体育馆','逐日塔（阳光塔）':'逐日塔 阳光塔','敬文图书馆':'图书馆 敬图','采月湖(情人湖)':'采月湖 情人湖 湖畔','起霞坡（情人坡）':'起霞坡 情人坡 大草坪','音乐台':'水上舞台','人物石刻':'校训石','喷泉':'世纪广场喷泉','东区运动场':'东区田径场 东操 足球场','西区田径场':'西操 蓝色跑道','西区球场':'西苑球场 西区篮球场 西区网球场','学林恒力桥':'三江北路 学林路 恒力桥','东区球场':'东区网球场 东区篮球场 东区球场','西区大活':'大学生活动中心','行远楼 地理科学学院':'地科院 行远楼','美术学院':'美术与设计实验教学示范中心','德风园书房':'湖畔书店 德风书房 书店 咖啡','新北区大礼堂':'礼堂 大礼堂 新北礼堂','生地图书馆（南师大档案馆）':'档案馆 生地图书馆 新北图书馆'}
 const pretty=n=>n.replace('西区体育馆','体育中心').replace('行远楼 地理科学学院','行远楼').replace('1号主校门','1号门').replace('采月湖(情人湖)','采月湖').replace('起霞坡（情人坡）','起霞坡').replace('逐日塔（阳光塔）','逐日塔').replace('16栋','西苑16栋')
 function rank([n]){const i=points.findIndex(k=>n.startsWith(k));return i<0?200:i}
 P.sort((a,b)=>rank(a)-rank(b))
@@ -110,14 +110,14 @@ function selectView(n){
   const [d,t,h]=vistas[n];angle=d?.35:.68;tilt=t;camOffset=d?3:10;span=fit(h,1)
  }else if(n.includes('门')||n.includes('球场')||n.includes('栋')){camOffset=6;span=fit(126)}
 }
-function focusPlace(p){
+function focusPlace(p,render=true){
  if(!p)return
  hideMenus()
  if(!chosen)back=rect()
  if(photoMode)closePhotos(false)
  chosen=p[0];active=chosen;pose=0;manual=false
  if(!byName.has(chosen))byName.set(chosen,p)
- selectView(chosen);stamp();draw()
+ selectView(chosen);stamp();if(render)draw()
 }
 function clearPlace(){
  if(photoMode)closePhotos(false)
@@ -172,12 +172,16 @@ function showSettings(which){
 // The public gallery keeps the camera parameters but strips all local paths.
 const flightRoute=Object.entries(gallery).flatMap(([name,[,shots]])=>shots.flatMap((shot,i)=>
  (shot.length>10||shot[1].startsWith('航拍 · '))?[[name,i]]:[]))
-flightRoute.sort(([a],[b])=>['8号门','生地图书馆（南师大档案馆）','新北区大礼堂'].indexOf(b)-['8号门','生地图书馆（南师大档案馆）','新北区大礼堂'].indexOf(a))
+const stops=['世纪广场','敬文广场','学正楼','敬文图书馆','逐日塔登山步道','逐日塔（阳光塔）','广乐楼','东区运动场','起霞坡（情人坡）','音乐台','采月湖(情人湖)','仙林宾馆','学林恒力桥','北区田径场','8号门','生地图书馆（南师大档案馆）','新北区大礼堂','西区食堂','16栋','西区球场','西区田径场','西区体育馆']
+flightRoute.sort(([a],[b])=>stops.indexOf(a)-stops.indexOf(b))
+const routeMenu=$('routeMenu')
+flightRoute.forEach(([n,i],j)=>routeMenu.add(new Option((j+1)+' · '+pretty(n)+' / '+gallery[n][1][i][1].replace(/^航拍 · /,''),j)))
+routeMenu.onchange=()=>flyTo(Number(routeMenu.value))
 let flightPosition=-1
 function flyTo(k){
  const index=(k+flightRoute.length)%flightRoute.length
  const [name,shot]=flightRoute[index]
- focusPlace(byName.get(name))
+ focusPlace(byName.get(name),false)
  flightPosition=index
  openPhotos(shot)
 }
@@ -186,6 +190,7 @@ function openPhotos(first=0){
  hideMenus()
  previous=rect();photoIndex=first;photoState=ambience.labels()
  photoMode=true;aligned=false
+ routeMenu.hidden=flightPosition<0;routeMenu.value=flightPosition
  $('compare').hidden=false;document.body.classList.add('comparing')
  $('photoPlace').textContent=pretty(chosen)
  $('summary').textContent=gallery[chosen][0]
@@ -300,6 +305,7 @@ document.addEventListener('keydown',e=>{
   else if(photoMode)closePhotos()
   else if(chosen)clearPlace()
  }
+ if(e.target===routeMenu)return
  if(photoMode&&e.key==='ArrowLeft')showShot(-1)
  if(photoMode&&e.key==='ArrowRight')showShot(1)
  if(e.key==='+'||e.key==='=')zoom(.8)

@@ -7,7 +7,7 @@ sun.position.set(-500,800,320);s.add(sun,sky)
 s.background=new G.Color(0xdfe6da)
 const mat=color=>new G.MeshLambertMaterial({color,side:G.DoubleSide})
 const texture=new G.TextureLoader().load(ground,()=>window.draw?.());texture.colorSpace=G.SRGBColorSpace;texture.anisotropy=4
-const plane=new G.Mesh(new G.PlaneGeometry(2600,2600),new G.MeshLambertMaterial({map:texture}))
+const plane=new G.Group();plane.material=new G.MeshLambertMaterial({map:texture})
 plane.rotation.x=-Math.PI/2;plane.position.set(-700,0,-560);s.add(plane)
 let boxes=[],leaves=[],windows=[],targets=[],seed=41
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
@@ -133,30 +133,79 @@ for(let [name,p,h] of B){
 
  const start=boxes.length,startW=windows.length
  const level=landY(...[0,1].map(i=>p.reduce((s,a)=>s+a[i],0)/p.length))
- const dorm=name.includes('栋')
+ const dorm=name.includes('栋'),campusDorm=/^(0[1-6]|1[1-6]|3[1-7])栋/.test(name)&&!name.includes('管理站')
  if(p.length<3)continue
  let path=new G.Shape(p.map(([x,z])=>new G.Vector2(x,-z)))
  function slab(base,height,color){
  let geo=new G.ExtrudeGeometry(path,{depth:height,bevelEnabled:false});geo.rotateX(-Math.PI/2)
  let mesh=new G.Mesh(geo,mat(color));if(base===h)site.roofSlabs.push([mesh,color]);fixed.set(mesh,level);mesh.position.y=base;mesh.name=name;s.add(mesh);targets.push(mesh)}
  slab(-2.9,3.02,0xbeb5a4)
- slab(.1,h,dorm?0xeed5b0:0xffeed5)
- slab(h,.9,dorm?0xb37b62:0xe6dcc9)
+ slab(.1,h,campusDorm?0xeae3d8:dorm?0xeed5b0:0xffeed5)
+ slab(h,.9,campusDorm?(name.startsWith('1')?0x555559:0x676c6d):dorm?0xb37b62:0xe6dcc9)
  p.forEach(([x,z],i)=>{
  let [a,b]=p[(i+1)%p.length],dx=a-x,dz=b-z,l=Math.hypot(dx,dz),rot=-Math.atan2(dz,dx)
  if(l<3)return
- box(x+dx/2,h+1,z+dz/2,l+.35,.8,1.1,rot,0xfff5e1)
+ box(x+dx/2,h+1,z+dz/2,l+.25,campusDorm?.34:.8,campusDorm?.32:1.1,rot,campusDorm?0xb0b1aa:0xfff5e1)
  if(l<3.1)return
- for(let j=3;j<h-1;j+=4){
+ for(let j=campusDorm?2.19:3;j<h-1;j+=campusDorm?3.63:4){
  let count=Math.max(1,Math.floor(l/4))
  for(let k=0;k<count;k++){let t=(k+.5)/count;windows.push([x+dx*t,j,z+dz*t,l/count*.69,2,.32,rot,rand()<.33?0x607983:0x78939b])}
  }
- if(name=='16栋'&&l>40){
- for(let j=0;j<=l;j+=4.4)box(x+dx*j/l,h/2,z+dz*j/l,.38,h+2,3,rot,0xfffaef)
- for(let j=1;j<=h;j+=3.6)box(x+dx/2,j,z+dz/2,l,.44,3,rot,0xffeed8)
- }
  })
- {
+ if(campusDorm){
+  // Use the actual long elevations of each wing, including those facing the inner courts.
+  const signed=p.reduce((s,[x,z],j)=>{const [u,v]=p[(j+1)%p.length];return s+x*v-z*u},0)
+  const edges=p.map(([x,z],j)=>{
+   const [X,Z]=p[(j+1)%p.length],w=Math.hypot(X-x,Z-z)
+   const a=Math.atan2(Math.sign(signed)*(Z-z),-Math.sign(signed)*(X-x))
+   return {x:(x+X)*.5,z:(z+Z)*.5,w,a}
+  })
+  const front=edges.reduce((best,e)=>e.w>best.w?e:best)
+  const {x,z,w,a}=front
+  const add=(u,y,v,W,H,D,col)=>{
+   namesByBox[boxes.length]=name
+   box(x+Math.cos(a)*u+Math.sin(a)*v,y,z-Math.sin(a)*u+Math.cos(a)*v,W,H,D,a,col)
+  }
+  if(w>18){
+   const n=Math.max(5,Math.round(w/4.1)),bay=w/n
+   const rear=Math.min(...p.map(([X,Z])=>(X-x)*Math.sin(a)+(Z-z)*Math.cos(a)))
+   const mid=Math.max(-6.28,rear*.47)
+   add(0,h+.985,mid,w-.71,.19,.42,0x898b89)
+   for(let j=0;j<n;j++){
+    const u=(j+.5)*bay-w/2
+    add(u,h+.926,mid,w/n*.96,.069,.29,0xbdbab0)
+    if(j%3===1){
+     add(u,h+1.36,mid+2,.37,.91,.39,0x94928c)
+     add(u,h+1.83,mid+2,.56,.12,.52,0xe8e7df)
+    }
+   }
+   for(let j=0;j<=n;j++){
+    const u=j*bay-w/2
+    add(u,h+1.43,-.08,.245,1.46,1.41,0xfffcf6)
+    add(u,h+1.89,-.62,.245,.51,1.28,0xdad7cd)
+   }
+   if(name!=='16栋'){
+    for(let j=0;j<6;j++){
+     const y=3.63*j+.33
+     add(0,y,.71,w,.22,1.79,0xf2eee6)
+     add(0,y+.6,1.53,w,.88,.16,0xd5cec1)
+     add(0,y+1.22,1.55,w,.095,.13,0x606c6c)
+     for(let k=0;k<n;k+=2){
+      const u=(k+.65)*bay-w/2
+      add(u,y+2.52,.41,.92,.65,.67,0xd8d6cb)
+      add(u,y+2.52,.76,.53,.4,.055,0x879093)
+     }
+    }
+    for(let j=0;j<=n;j++)add(bay*j-w/2,h*.5+1,.74,.21,h+1.91,1.98,0xfaf7ef)
+    add(0,h+.26,.76,w+.28,.36,2.14,0xe8e7de)
+   }
+   for(let j of [-1,1]){
+    add(j*(w*.5-.64),h*.5,-4.73,.79,h-.11,6.31,0xe9e5da)
+    for(let v of [-3,-6.65])add(j*w*.5,h*.52,v,.28,h,.49,0xf6f2e8)
+   }
+  }
+ }
+ else {
  let inside=(x,z)=>{let yes=false;for(let i=0,j=p.length-1;i<p.length;j=i++){let [a,b]=p[i],[c,d]=p[j];if((b>z)!=(d>z)&&x<(c-a)*(z-b)/(d-b)+a)yes=!yes}return yes}
  let xx=p.map(a=>a[0]),zz=p.map(a=>a[1])
  for(let x=Math.min(...xx)+7;x<Math.max(...xx);x+=16)for(let z=Math.min(...zz)+6;z<Math.max(...zz);z+=14){
@@ -191,7 +240,9 @@ for(let [name,p,h] of B){
    add(0,4.06,1.32,w,.34,3,0xece2cf)
    for(let k of [-1,1])add(k*w*.43,2,2.48,.34,4,.34,0xfff4db)
    for(let j=0;j<3;j++)add(0,.11+j*.09,3.8-j*.48,w,.22+j*.18,.51,0xd4cabc)
-   if(dorm||dining){
+   if(campusDorm){
+    add(0,4.29,1.29,w+.19,.2,3.1,0xd8d7cd)
+   }else if(dorm||dining){
     for(let y=4.55;y<h;y+=4){
      add(0,y, .53,l,.23,1.55,0xfff4e0)
      add(0,y+.65,1.16,l,.61,.13,dining?0x748b89:0xe7d4b6)
@@ -215,7 +266,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
 sun.target.position.set(-356,0,67);sun.position.copy(sun.target.position).add(new G.Vector3(-500,800,320));s.add(sun.target)
 Object.assign(sun.shadow.camera,{left:-450,right:450,top:450,bottom:-450,near:150,far:1900});sun.shadow.camera.updateProjectionMatrix()
 sun.shadow.normalBias=.32;sun.shadow.bias=-.00016
-s.traverse(o=>{if(o.isMesh&&o.parent!==win.group){o.castShadow=o!==plane;o.receiveShadow=true}})
+s.traverse(o=>{if(o.isMesh&&o.parent!==win.group){o.castShadow=o.parent!==plane;o.receiveShadow=true}})
 r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true
 for(let mesh of [...sceneGround.flat,...site.painted])mesh.castShadow=false
 for(let [mesh] of site.litSigns)mesh.castShadow=false
