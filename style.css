@@ -160,3 +160,5 @@ body.comparing #info{left:calc(50% + var(--photoWidth)/2)}
 @media(max-height:540px){body header{width:275px;display:flex;gap:7px}header .brand{display:block;margin:0}.homeTitle{display:none}.wordmark{width:51px}.comparing body header{display:none}}
 
 #routeMenu{width:100%;max-width:100%;min-width:0;margin:3px 0 7px;padding:6px;border:1px solid #ceddd6;background:#f1f6f2;color:#194d40;font:inherit;font-size:12px;border-radius:7px;text-overflow:ellipsis}
+
+@media(max-width:480px){#info{max-width:calc(100vw - 12px);padding-left:8px}#info button{padding:0 6px;flex:none}#info strong{min-width:0;margin-right:1px}}

@@ -46,6 +46,71 @@ function resetBounds(){
  X=Math.max(-1790,Math.min(365,X));Z=Math.max(-1810,Math.min(700,Z))
  span=Math.min(7300,Math.max(6,span));tilt=Math.max(cam.isPerspectiveCamera?-.88:.105,Math.min(1.569,tilt))
 }
+// CampusFocus drives an independent camera so render, picking and the compass
+// all use the same map state, including the two projection modes.
+const rig=new G.OrthographicCamera(-.5,.5,.5,-.5,1,7000)
+rig.position.z=3100
+const pilot=new CampusFocus({camera:rig})
+const reduceFlight=matchMedia('(prefers-reduced-motion: reduce)')
+let lastFrame=null,flightFrame=0
+function stopFlight(){
+ if(!flightFrame)return
+ cancelAnimationFrame(flightFrame);flightFrame=0;pilot.cancel()
+ manual=true
+}
+for(const type of ['pointerdown','wheel'])canvas.addEventListener(type,stopFlight,true)
+reduceFlight.addEventListener('change',stopFlight)
+function fitWings(){
+ const wings=B.filter(([n])=>n===chosen)
+ if(!wings.length||photoMode||!cam.isOrthographicCamera)return
+ const m=margins(),aspect=m.w/m.h
+ // Include every wing at the location. Keep the authored framing as a minimum.
+ let w=0,h=0
+ for(const [,poly,height] of wings)for(const [x,z] of poly){
+  const dx=x-X,dz=z-Z,depth=dx*Math.sin(angle)+dz*Math.cos(angle)
+  w=Math.max(w,Math.abs(dx*Math.cos(angle)-dz*Math.sin(angle)))
+  for(const y of [0,height])h=Math.max(h,Math.abs((y-camOffset)*Math.cos(tilt)-depth*Math.sin(tilt)))
+ }
+ span=Math.max(span,2.33*w/aspect,2.65*h)
+}
+function moveCamera(){
+ const from=lastFrame,to=rect()
+ stopFlight();manual=to.manual
+ if(!from||reduceFlight.matches||from.w!==innerWidth||from.h!==innerHeight){draw();return}
+ const endY=camOffset+(chosen?altitude(chosen,X,Z):landY(X,Z))
+ const short=Math.min(1,innerWidth/innerHeight)
+ pilot.target.set(from.x,from.height,from.z)
+ rig.zoom=1/(from.span*short)
+ rig.position.setFromSphericalCoords(3100,Math.PI/2-from.t,from.a).add(pilot.target)
+ pilot.flyTo({target:[X,endY,Z],yaw:angle,pitch:tilt,view:span*short})
+ if(!pilot.moving){draw();return}
+ const {time,duration}=pilot.flight
+ const lens=s=>s.lens?Math.tan(s.fov*Math.PI/360):s.span/6200
+ function tick(now){
+  pilot.update(now)
+  if(!pilot.moving){
+   flightFrame=0
+   X=to.x;Z=to.z;angle=to.a;tilt=to.t;span=to.span;camOffset=to.y
+   cam=to.lens?perspective:ortho;fov=to.fov
+   draw();return
+  }
+  const p=pilot.pose(),u=Math.max(0,(now-time)/duration),t=u*u*(3-2*u)
+  X=p.target.x;Z=p.target.z;angle=p.yaw;tilt=p.pitch;span=p.view/short
+  camOffset=p.target.y-(chosen?altitude(chosen,X,Z):landY(X,Z))
+  cam=from.lens||to.lens?perspective:ortho
+  fov=cam===ortho?42:Math.atan(lens(from)*(1-t)+lens(to)*t)*360/Math.PI
+  draw()
+  flightFrame=requestAnimationFrame(tick)
+ }
+ flightFrame=requestAnimationFrame(tick)
+}
+function oppositeSide(){
+ if(!chosen)return
+ aligned=false;manual=true;angle+=Math.PI
+ if(tilt<.21)tilt=.28
+ moveCamera()
+}
+
 function draw(){
  if(scheduled){cancelAnimationFrame(scheduled);scheduled=0}
  resetBounds()
@@ -65,6 +130,7 @@ function draw(){
  ambience.cameraLight()
  site.renderLake()
  r.render(s,cam)
+ lastFrame={...rect(),height:targetY}
  $('north').style.transform='rotate('+(-angle)+'rad)'
  $('flat').setAttribute('aria-pressed',tilt>1.48?'true':'false')
  $('tag').setAttribute('aria-pressed',labels?'true':'false')
@@ -73,7 +139,7 @@ function draw(){
  const limits=[document.querySelector('header'),$('moods'),document.querySelector('aside'),$('bar'),$('info')].map(el=>el.getBoundingClientRect())
  for(let i=0;i<pins.length;i++){
   let b=pins[i],[n,x,z]=P[i];b.hidden=true
-  if(!labels||photoMode||n===chosen||chosen&&span<425||cam.isPerspectiveCamera)continue
+  if(!labels||flightFrame||photoMode||n===chosen||chosen&&span<425||cam.isPerspectiveCamera)continue
   if(i>(span>1200?14:span>685?22:span>380?39:110))continue
   const y=n.includes('塔')?55:n=='敬文图书馆'?34:/湖|场|坡|门|台|鼎|石刻|喷泉/.test(n)?6:n=='德风园书房'?13:24
   v.set(x,y+altitude(n,x,z),z).project(cam)
@@ -94,6 +160,7 @@ function stamp(){
  if(gallery[chosen]){
   button('info',photoMode?'收起导览':'建筑导览',()=>photoMode?closePhotos():openPhotos(),'solid')
  }
+ button('info','对侧',oppositeSide,'soft','转到建筑另一侧')
  button('info','换视角',alternate,'soft','切换地面、俯视与斜视')
  button('info','×',clearPlace,'close','返回上一视图')
 }
@@ -117,14 +184,14 @@ function focusPlace(p,render=true){
  if(photoMode)closePhotos(false)
  chosen=p[0];active=chosen;pose=0;manual=false
  if(!byName.has(chosen))byName.set(chosen,p)
- selectView(chosen);stamp();if(render)draw()
+ selectView(chosen);fitWings();stamp();if(render)moveCamera()
 }
 function clearPlace(){
  if(photoMode)closePhotos(false)
  chosen=''
  if(back)restoreCamera(back)
  else {camOffset=0;cam=ortho}
- back=null;stamp();draw()
+ back=null;stamp();moveCamera()
 }
 function region(name,x,z,a,t,h,minW){
  hideMenus()
@@ -132,11 +199,11 @@ function region(name,x,z,a,t,h,minW){
  chosen='';back=null;active=name;cam=ortho;camOffset=0
  X=x;Z=z;angle=a;tilt=t;span=Math.max(h,minW*innerHeight/innerWidth)
  manual=false;pose=0;fov=42;startState={name,x,z,a,t,h,minW}
- stamp();draw()
+ stamp();moveCamera()
 }
 function homeView(){region('主区',-345,33,.243,.78,505,innerWidth<680?455:730)}
 function arrangePose(){
- selectView(chosen)
+ selectView(chosen);fitWings()
  if(pose===1){
   const shots=gallery[chosen]?.[1],ground=shots?.find(item=>item[5]<.37)
   if(ground)frameShot(ground)
@@ -146,10 +213,10 @@ function arrangePose(){
 function alternate(){
  if(!chosen)return
  aligned=false;manual=false;pose=(pose+1)%3;arrangePose()
- draw()
+ moveCamera()
 }
-function zoom(factor){manual=true;span*=factor;requestDraw()}
-function orbit(delta){manual=true;angle+=delta;requestDraw()}
+function zoom(factor){stopFlight();manual=true;span*=factor;requestDraw()}
+function orbit(delta){stopFlight();manual=true;angle+=delta;requestDraw()}
 function hideMenus(){
  $('choices').hidden=true
  for(let id of ['seasonButton','lightButton'])$(id).setAttribute('aria-expanded','false')
@@ -202,7 +269,7 @@ function closePhotos(render=true){
 
  if(photoState)ambience.restore(photoState)
  restoreCamera(previous);previous=null;photoState=null
- stamp();if(render)draw()
+ stamp();if(render)moveCamera()
 }
 function showShot(step){
  if(flightPosition>=0&&step)return flyTo(flightPosition+step)
@@ -231,19 +298,19 @@ function frameShot(shot){
  cam=t<.37||distance?perspective:ortho
  fov=distance?Math.max(12,Math.min(116,Math.atan(span/(distance*2))*360/Math.PI)):42
 }
-function matchPicture(){
+function matchPicture(animate=true){
  const shot=gallery[chosen][1][photoIndex],mood=shot[8]
  aligned=true;manual=false;pose=0;selectView(chosen);frameShot(shot)
  if(photoState)ambience.restore(photoState)
  if(mood)ambience.match(mood)
- draw()
+ if(animate)moveCamera();else draw()
 }
 $('prevPhoto').onclick=()=>showShot(-1);$('nextPhoto').onclick=()=>showShot(1)
 $('match').onclick=matchPicture
 $('seasonButton').onclick=()=>showSettings('season')
 $('lightButton').onclick=()=>showSettings('light')
-$('compass').onclick=()=>{manual=true;angle=0;draw()}
-$('flat').onclick=()=>{manual=true;cam=ortho;tilt=tilt>1.48?.72:1.568;draw()}
+$('compass').onclick=()=>{manual=true;angle=0;moveCamera()}
+$('flat').onclick=()=>{manual=true;cam=ortho;tilt=tilt>1.48?.72:1.568;moveCamera()}
 $('tag').onclick=()=>{labels=!labels;draw()}
 for(let p of P){
  const b=button('pins',bareName(p[0]),()=>focusPlace(p),'pin'+(p[0]==='敬文图书馆'?' main':''),p[0])
@@ -367,8 +434,9 @@ canvas.onpointerup=e=>{
  if(chosen)clearPlace()
 }
 onresize=()=>{
+ stopFlight()
  r.setSize(innerWidth,innerHeight)
- if(photoMode&&aligned&&!manual)matchPicture()
+ if(photoMode&&aligned)matchPicture(false)
  else if(chosen&&!manual){arrangePose();draw()}
  else if(startState&&!manual){
   const {name,x,z,a,t,h,minW}=startState
