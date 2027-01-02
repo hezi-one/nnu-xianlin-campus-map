@@ -33,17 +33,21 @@ function cityBatch(items,geo,m,size=155){
 function forestGeometry(){
  const pts=[],rgb=[]
  function crown(x,y,z,a,b,c,turn,tone){
-  let g=new G.IcosahedronGeometry(1,0)
+  let g=new G.IcosahedronGeometry(1,y===.17?1:0)
   g.rotateY(turn);g.rotateZ(turn*.27);g.scale(a,b,c);g.translate(x,y,z)
   const p=g.attributes.position
   for(let j=0;j<p.count;j++){
    let Y=p.getY(j)
+   const rough=1+.11*Math.sin(16*p.getX(j)+5*Y)*Math.cos(11*p.getZ(j)-Y)
+   p.setX(j,p.getX(j)*rough);p.setZ(j,p.getZ(j)*rough)
    pts.push(p.getX(j),Y,p.getZ(j))
    let v=tone*(.82+.25*Y)
    rgb.push(v,v*1.018,v*(1-Y*.09))
   }
  }
- crown(.06,.17,-.08,.85,.88,.88,.4,1.08)
+ crown(.06,.17,-.08,.79,.82,.78,.4,1.08)
+ crown(-.37,.44,.18,.5,.54,.49,-1.41,1.09)
+ crown(.41,.37,-.22,.49,.54,.54,2.23,1.05)
  crown(-.39,-.12,.29,.62,.61,.63,1.33,.97)
  crown(.43,-.2,.19,.58,.59,.66,-1.12,.94)
  crown(.01,-.2,-.44,.65,.62,.59,1.7,.89)
@@ -51,6 +55,11 @@ function forestGeometry(){
  g.setAttribute('position',new G.Float32BufferAttribute(pts,3))
  g.setAttribute('color',new G.Float32BufferAttribute(rgb,3))
  g.computeVertexNormals()
+ const n=g.attributes.normal,point=g.attributes.position
+ for(let j=0;j<n.count;j++){
+  const dir=new G.Vector3().fromBufferAttribute(n,j).multiplyScalar(.27).add(new G.Vector3().fromBufferAttribute(point,j)).normalize()
+  n.setXYZ(j,dir.x,dir.y,dir.z)
+ }
  return g
 }
 function landscape(){
@@ -69,7 +78,8 @@ function landscape(){
    float grains=texture2D(grain,vMapUv*31.).r-.5;
    float var1=texture2D(grain,vMapUv*.74).r-.5;
    float var2=texture2D(grain,vMapUv*.235).r-.5;
-   diffuseColor.rgb*=1.+grains*.082+(var1*.105+var2*.18)*shrub;
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.82,.86,.79),shrub);
+   diffuseColor.rgb*=1.+grains*.17+(var1*.24+var2*.32)*shrub;
    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.2,.86,.83),fall*shrub);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.884,.92)+grains*.043+var2*.10,ice*(.2+.76*shrub));
   `)
@@ -176,18 +186,19 @@ function landscape(){
  outside.rotation.x=-Math.PI/2;outside.position.y=-20;s.add(outside)
  // Dimensional trees on individual paths plus woodland. Seeded for repeatable layout.
  const colors=[
-  [0x477953,0x64985c,0x90aa61,0x39715c,0x819b4f,0x73a15c,0x548365,0x97b966,0x61924e,0x46784e],
+  [0x456844,0x73935a,0xa6ac68,0x365e4c,0x919953,0x829759,0x618267,0xa3b469,0x749150,0x496e45],
   [0x9d5c30,0xd98432,0xecaf39,0x497350,0xb64e31,0xe0a02f,0x648254,0xbc7b32,0xbd993a,0xd49e4e],
   [0xa4bf67,0x76ac58,0xb9c87d,0x487c64,0xf4c5c4,0x90c074,0x639350,0xacc661,0xe89b9a,0x7f9e55],
   [0xbfd3cf,0xcbdcdc,0xabc5c3,0x467366,0xdce7e7,0xd3ddda,0x719789,0xb5c9c6,0xd7e2e0,0x7e9c94]]
  const baseCount=leaves.length
  function addTree(x,z,q,avenue){
   if(site.clear(x,z))return
-  let h=q*(avenue?1.22:.78+rand()*.29),w=q*(avenue?.95:.64+rand()*.23)
+  let h=q*(avenue?1.24:.81+rand()*.32),w=q*(avenue?1.04:.74+rand()*.27)
   const wooded=(z< -135&&x< -477||z< -686&&z> -1000)
-  if(!wooded&&!avenue){h*=.78;w*=.82}
-  if(h>4.65&&!wooded){h*=.84;w*=.92}
+  if(!wooded&&!avenue){h*=.78;w*=.99}
+  if(h>4.65&&!wooded){h*=.84;w*=1.03}
   const angle=rand()*6.28
+  if(angle<.94){w*=.79;h*=1.19}
   const tint=colors[0][Math.floor(rand()*10)]
   box(x,h*.61,z,w*.162,h*1.19,w*.156,angle,0x765842)
   leaves.push([x,h*1.51,z,w,h*.92,w*.88,angle,tint])
@@ -205,7 +216,14 @@ function landscape(){
   if(x>-327&&z>-275)continue
   addTree(x,z,3.56+rand()*2.75,false)
  }
- for(let q of T)addTree(...q,false)
+ for(let q of T){
+  addTree(...q,false)
+  const [x,z,radius]=q
+  if(radius>3.2&&z< -145&&x< -465&&x> -940&&z> -820){
+   const a=x*2.31+z
+   addTree(x+4.25*Math.cos(a),z+4.25*Math.sin(a),radius*.76,false)
+  }
+ }
  for(let q of Geo.avenueTrees)addTree(...q,true)
  for(let i=baseCount;i<leaves.length;i++){
   const t=leaves[i],h=landY(t[0],t[2]);t[1]+=h;boxes[boxes.length-leaves.length+i][1]+=h

@@ -30,7 +30,7 @@ function restoreCamera(state){
  }
 }
 function margins(){
- if(!photoMode)return {dx:0,dy:0,w:innerWidth,h:innerHeight}
+ if(!photoMode||document.body.classList.contains('clean'))return {dx:0,dy:0,w:innerWidth,h:innerHeight}
  const b=$('compare').getBoundingClientRect(),info=$('info').getBoundingClientRect()
  const portrait=mediaQuery.matches
  const left=portrait?14:b.right+12,right=portrait?14:65
@@ -111,6 +111,124 @@ function oppositeSide(){
  moveCamera()
 }
 
+// A shared repeatable noise field gives foliage, stonework and panes a common scale.
+function campusMaterials(){
+ let seed=9151
+ const pixels=new Uint8Array(256*256)
+ for(let i=0;i<pixels.length;i++){seed=seed*16807%2147483647;pixels[i]=seed%256}
+ const grain=new G.DataTexture(pixels,256,256,G.RedFormat)
+ grain.wrapS=grain.wrapT=G.RepeatWrapping;grain.minFilter=G.LinearMipMapLinearFilter
+ grain.magFilter=G.LinearFilter;grain.generateMipmaps=true;grain.needsUpdate=true
+ function finish(material,kind){
+  material.customProgramCacheKey=()=>kind
+  material.onBeforeCompile=sh=>{
+   sh.uniforms.detailField={value:grain}
+   const vary='varying vec3 vSite,vFace,vDims,vRaw; varying float vSeed;\n'
+   sh.vertexShader=vary+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    vSite=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
+    vDims=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+    vRaw=position;vFace=normal;
+    vSeed=fract(dot(instanceMatrix[3].xyz,vec3(.163,.779,.371)));`)
+   sh.fragmentShader=vary+`uniform sampler2D detailField;
+    float paper(vec2 p){return texture2D(detailField,p/256.).r-.5;}
+    float seam(float x,float t){
+      float w=max(fwidth(x),.0001);
+      return (1.-smoothstep(t,t+w,abs(fract(x+.5)-.5)))*(1.-smoothstep(.22,.67,w));
+    }\n`+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    vec2 loc=vSite.xz+vSite.y*vec2(.47,1.23);
+    float patina=.13*paper(loc*.53)+.09*paper(loc*2.8)+.06*paper(loc*13.);
+    `+(kind==='leaf'?`
+     vec2 leafUV=vSite.xy+vec2(vSite.z*.84,-vSite.z*.62);
+     float tufts=.71*paper(leafUV*1.7)+.49*paper(loc*4.)+.53*paper(leafUV*10.)+.32*paper(loc*24.);
+     float rim=abs(dot(normalize(vNormal),normalize(vViewPosition)));
+     if(rim<.12+tufts*.47)discard;
+     diffuseColor.rgb*=max(.38,1.+tufts*1.28+vRaw.y*.23);
+     diffuseColor.rgb+=vec3(.038,.045,.012)*max(0.,tufts+.13+vRaw.y*.27);
+    `:`
+     vec2 q=(abs(vFace.z)>.5?vRaw.xy*vDims.xy:vRaw.zy*vDims.zy);
+     float wide=abs(vFace.z)>.5?vDims.x:vDims.z;
+     vec3 col=diffuseColor.rgb;
+     float top=step(.6,vFace.y);
+     if(abs(vFace.y)<.5 && wide>1.12&&vDims.y>1.05&&${kind==='windows'?'true':'col.b>col.r*1.12&&col.g>col.r*1.06&&col.b<.78'}){
+      float bays=max(1.,floor(wide/1.25+.45));
+      vec2 pane=vec2((q.x/wide+.5)*bays,(q.y/vDims.y+.5)*max(1.,floor(vDims.y/3.+.46)));
+      float bar=max(seam(pane.x,.019),max(seam(pane.y,.022),seam(pane.y-.71,.016)));
+      float edge=min((wide*.5-abs(q.x)),vDims.y*.5-abs(q.y));
+      float val=fract(vSeed+floor(pane.x)*.373+floor(pane.y)*.51);
+      col*=.55+.27*fract(pane.y)+.23*val;
+      col+=vec3(.046,.065,.073)*smoothstep(.69,.96,fract(pane.y));
+      col=mix(col,vec3(.67,.7,.68),bar*.79);
+      col*=.69+.31*smoothstep(.02,.15,edge);
+     }else if(top>.5&&min(vDims.x,vDims.z)>2.8){
+      vec2 roof=vRaw.xz*vDims.xz;
+      col*=.955+patina-.108*max(seam(roof.x/1.14,.009),seam(roof.y/3.2,.003));
+     }else if(wide>1.4&&vDims.y>1.2){
+      col*=.99+patina*.55-.085*max(seam(q.x/1.2,.006),seam(q.y/.6,.01));
+     }
+     diffuseColor.rgb=col;
+    `))
+  }
+ }
+ finish(sceneGround.trees.material,'leaf');finish(structures.material,'facade');finish(win.material,'windows')
+}
+campusMaterials()
+
+// One depth-aware composite, only on still frames. Keep interactive movement direct.
+function miniature(){
+ const scene=new G.Scene(),camera=new G.OrthographicCamera(-1,1,1,-1,0,2)
+ const canDepth=r.capabilities.isWebGL2
+ const rt=new G.WebGLRenderTarget(4,4,{depthTexture:new G.DepthTexture(4,4),samples:canDepth?Math.min(4,r.capabilities.maxSamples):0})
+ const uniforms={picture:{value:rt.texture},zMap:{value:rt.depthTexture},pixel:{value:new G.Vector2()},range:{value:new G.Vector2()},focus:{value:0},scale:{value:1},persp:{value:0},soft:{value:0}}
+ const matFX=new G.ShaderMaterial({uniforms,depthTest:false,depthWrite:false,
+ vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+ fragmentShader:`varying vec2 st;
+ uniform sampler2D picture,zMap;
+ uniform vec2 pixel,range;
+ uniform float focus,scale,persp,soft;
+ float depth(vec2 p){
+  float d=texture2D(zMap,p).r;
+  return persp>.5?range.x*range.y/(range.y-d*(range.y-range.x)):mix(range.x,range.y,d);
+ }
+ void main(){
+  vec3 color=texture2D(picture,st).rgb;
+  float z=depth(st);
+  float defocus=soft*smoothstep(.18,.61,abs(st.y-.52));
+  float radius=clamp(3.3/scale,3.,17.);
+  float occ=0.;
+  vec3 blurred=vec3(0.);
+  for(int i=0;i<12;i++){
+   float t=(float(i)+.5)/12.;
+   vec2 delta=vec2(cos(float(i)*2.4),sin(float(i)*2.4))*sqrt(t)*pixel;
+   float dz=z-depth(st+delta*radius);
+   float k=dz/max(.03,scale*radius*sqrt(t));
+   if(persp<.5)k*=1.-smoothstep(140.,570.,z-3100.);
+   occ+=smoothstep(.38,1.43,k)*(1.-smoothstep(2.,6.,k));
+   blurred+=texture2D(picture,st+delta*(defocus*3.9)).rgb;
+  }
+  color=mix(color,blurred/12.,smoothstep(.03,.43,defocus)*.94);
+  color*=1.-min(.42,occ*.072);
+  vec2 q=st-.5;
+  color*=1.-.36*dot(q,q);
+  color=pow(max(color,vec3(0.)),vec3(1.092))*vec3(.986,1.004,1.032)+vec3(.004,.006,.009);
+  gl_FragColor=vec4(color,1.);
+  #include <colorspace_fragment>
+  gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.54)-.5)*.017;
+ }`})
+ scene.add(new G.Mesh(new G.PlaneGeometry(2,2),matFX))
+ const size=new G.Vector2()
+ return ()=>{
+  if(!canDepth||dragging||flightFrame||!artEnabled){r.render(s,cam);return}
+  r.getDrawingBufferSize(size)
+  if(size.x!==rt.width||size.y!==rt.height)rt.setSize(size.x,size.y)
+  uniforms.pixel.value.set(1/size.x,1/size.y);uniforms.range.value.set(cam.near,cam.far)
+  uniforms.scale.value=span/size.y;uniforms.persp.value=+!!cam.isPerspectiveCamera
+  uniforms.soft.value=photoMode||tilt>1.36?0:chosen?.31:.94
+  r.setRenderTarget(rt);r.render(s,cam);r.setRenderTarget(null);r.render(scene,camera)
+ }
+}
+let artEnabled=true
+const paintCampus=miniature()
+
 function draw(){
  if(scheduled){cancelAnimationFrame(scheduled);scheduled=0}
  resetBounds()
@@ -129,18 +247,18 @@ function draw(){
  sceneGround.sightline(dist,span*available/h)
  ambience.cameraLight()
  site.renderLake()
- r.render(s,cam)
+ paintCampus()
  lastFrame={...rect(),height:targetY}
  $('north').style.transform='rotate('+(-angle)+'rad)'
  $('flat').setAttribute('aria-pressed',tilt>1.48?'true':'false')
  $('tag').setAttribute('aria-pressed',labels?'true':'false')
  for(const [tag,b] of nav)b.classList.toggle('on',tag===active)
  let used=[]
- const limits=[document.querySelector('header'),$('moods'),document.querySelector('aside'),$('bar'),$('info')].map(el=>el.getBoundingClientRect())
+ const limits=[document.querySelector('header'),$('moods'),$('tools'),document.querySelector('aside'),$('bar'),$('info')].map(el=>el.getBoundingClientRect())
  for(let i=0;i<pins.length;i++){
   let b=pins[i],[n,x,z]=P[i];b.hidden=true
   if(!labels||flightFrame||photoMode||n===chosen||chosen&&span<425||cam.isPerspectiveCamera)continue
-  if(i>(span>1200?14:span>685?22:span>380?39:110))continue
+  if(i>(span>1200?6:span>685?9:span>380?14:55))continue
   const y=n.includes('塔')?55:n=='敬文图书馆'?34:/湖|场|坡|门|台|鼎|石刻|喷泉/.test(n)?6:n=='德风园书房'?13:24
   v.set(x,y+altitude(n,x,z),z).project(cam)
   const u=(1+v.x)*w/2,q=(1-v.y)*h/2-11
@@ -201,7 +319,7 @@ function region(name,x,z,a,t,h,minW){
  manual=false;pose=0;fov=42;startState={name,x,z,a,t,h,minW}
  stamp();moveCamera()
 }
-function homeView(){region('主区',-345,33,.243,.78,505,innerWidth<680?455:730)}
+function homeView(){region('主区',-345,33,.038,.708,510,innerWidth<680?455:730)}
 function arrangePose(){
  selectView(chosen);fitWings()
  if(pose===1){
@@ -367,6 +485,7 @@ document.addEventListener('pointerdown',e=>{
 })
 document.addEventListener('keydown',e=>{
  if($('contact').open||e.target instanceof HTMLInputElement)return
+ if(e.key==='Escape'&&document.body.classList.contains('clean')){cleanView(false);return}
  if(e.key==='Escape'){
   if(!$('choices').hidden)hideMenus()
   else if(photoMode)closePhotos()
@@ -466,3 +585,36 @@ $('copyID').onclick=async()=>{
  }
 }
 
+
+// Quiet viewing and export use the same camera as the interactive map.
+function cleanView(on){
+ document.body.classList.toggle('clean',on)
+ $('unhide').hidden=!on
+ draw()
+}
+function saveScene(){
+ draw()
+ canvas.toBlob(blob=>{
+  if(!blob)return
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(blob);link.download='仙林漫游-'+(chosen||active||'全校')+'.png'
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+ })
+}
+const fxSwitch=button('tools','微缩',()=>{
+ artEnabled=!artEnabled;fxSwitch.setAttribute('aria-pressed',String(artEnabled));draw()
+},'','切换微缩景深和光影')
+fxSwitch.setAttribute('aria-pressed','true')
+button('tools','隐藏',()=>cleanView(true),'','隐藏界面 H')
+button('tools','存图',saveScene,'','保存无界面地图 P')
+$('unhide').onclick=()=>cleanView(false)
+document.addEventListener('keydown',e=>{
+ if(e.target.closest('input,select,dialog')||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
+ const key=e.key.toLowerCase()
+ if(key==='h')cleanView(!document.body.classList.contains('clean'))
+ if(key==='p'&&!e.repeat)saveScene()
+ if(key==='l')$('tag').click()
+ if(key==='n')$('compass').click()
+ if(key==='q'||key==='e')orbit(key==='q'?-.26:.26)
+ if(key==='0')homeView()
+})

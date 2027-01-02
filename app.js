@@ -58,6 +58,24 @@ function quad(n,x,z,side){
  let [tx,tz]=axis(base[0]+a,base[1]+k*12)
  box(tx,6.2,tz,.5,4,.5,0,0x83664c);leaves.push([tx,8.2,tz,2.7,3.4,2.7,0,0x649251])}
  }
+ for(let s of [-1,1]){
+  for(let j=0;j<5;j++){
+   block(0,3.12+3.8*j,s*31.28,76,.146,.58,0xeeeadd)
+   block(0,2.55+3.8*j,s*31.16,76,.085,.12,0xe1ddd4)
+   block(s*36.34,3.31+3.8*j,0,.78,.19,39)
+  }
+  for(let i=-34;i<36;i+=3)block(i,20.77,s*26,.11,.19,9,0x959b98)
+  for(let i=-18;i<=18;i+=3)block(s*27,21.08,i,17,.14,.09,0x939999)
+  for(let i=-18;i<21;i+=6){
+   block(i,.51,s*18,5.81,.58,2.52,0xa1a475)
+   block(i,1.05,s*18,5.65,.77,2.17,0x678151)
+  }
+  for(let i=-3;i<=3;i++){
+   block(s*27,21.76,4*i,2.91,1.51,1.77,0xdadad1)
+   block(s*27,22.57,4*i,1.56,.14,1.19,0x758383)
+  }
+  for(let j=0;j<6;j++)block(38,5.38,s*(1+j*1.07),6,.12,.13,0x888c89)
+ }
  block(40,5,0,10,.6,16)
  for(let v of [-7,7])block(44,2.5,v,.55,5,.55)
 }
@@ -67,7 +85,7 @@ function avenue(){
  let [x,z]=axis(u,v);namesByBox[boxes.length]=id;box(x,y,z,w,h,d,.35,col)}
  function tree(u,v,q){
  let [x,z]=axis(u,v);box(x,q*.72,z,q*.19,q*1.44,q*.19,.35,0x826245)
- leaves.push([x,q*1.55,z,q,q*1.16,q,v,0x568b54])}
+ leaves.push([x,q*1.55,z,q,q*1.16,q,v,0x52734c])}
  b(0,.07,110,79,.14,154,0xd8a58b)
  for(let u=-36;u<=36;u+=6)b(u,.149,110,.09,.015,154)
  for(let v=34;v<188;v+=6)b(0,.149,v,79,.015,.09)
@@ -147,6 +165,17 @@ for(let [name,p,h] of B){
  if(l<3)return
  box(x+dx/2,h+1,z+dz/2,l+.25,campusDorm?.34:.8,campusDorm?.32:1.1,rot,campusDorm?0xb0b1aa:0xfff5e1)
  if(l<3.1)return
+ if(!campusDorm&&l>8){
+  const ox=dz/l,oz=-dx/l
+  for(let j=3;j<h-1;j+=4){
+   for(let side of [-1,1]){
+    box(x+dx/2+ox*.21*side,j-1.14,z+dz/2+oz*.21*side,l,.16,.4,rot,0xe8e5de)
+   }
+  }
+  for(let j=0;j<=l;j+=7.8){
+   box(x+dx*j/l,h*.5,z+dz*j/l,.22,h,.69,rot,0xf2e8dc)
+  }
+ }
  for(let j=campusDorm?2.19:3;j<h-1;j+=campusDorm?3.63:4){
  let count=Math.max(1,Math.floor(l/4))
  for(let k=0;k<count;k++){let t=(k+.5)/count;windows.push([x+dx*t,j,z+dz*t,l/count*.69,2,.32,rot,rand()<.33?0x607983:0x78939b])}
@@ -171,6 +200,15 @@ for(let [name,p,h] of B){
    const rear=Math.min(...p.map(([X,Z])=>(X-x)*Math.sin(a)+(Z-z)*Math.cos(a)))
    const mid=Math.max(-6.28,rear*.47)
    add(0,h+.985,mid,w-.71,.19,.42,0x898b89)
+  for(let i=0;i<n;i++){
+   const x=(i+.5)*bay-w/2
+   add(x,h+.936,mid,.068,.07,Math.abs(mid)*1.79,0x75797b)
+   if(name!=='16栋')for(let k=0;k<6;k++){
+    const y=.33+k*3.63
+    add(x,y+1.04,1.55,.083,.51,.09,0x91908a)
+    add(x+bay*.26,y+1.04,1.55,.071,.51,.09,0x91908a)
+   }
+  }
    for(let j=0;j<n;j++){
     const u=(j+.5)*bay-w/2
     add(u,h+.926,mid,w/n*.96,.069,.29,0xbdbab0)

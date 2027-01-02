@@ -171,7 +171,7 @@ function buildCampus(){
  }
  function tower(){
   const f=new Frame('逐日塔（阳光塔）',-407,-239,.35-PI/2)
-  replace.add(f.n);f.look(1.32,.22,110,27);f.clear(0,0,36,36)
+  replace.add(f.n);f.look(.52,.29,122,22);f.clear(0,0,36,36)
   const path=new Frame('逐日塔登山步道',...axis(2.6,-81),.35)
   path.look(.18,.86,117,4);path.clear(0,0,6.82,85)
   f.floor([[-14,-6],[12,-8],[20,-2],[20,6],[11,11],[-9,9]],.16,0xcbbba8)
@@ -810,6 +810,19 @@ function buildCampus(){
      side.b(q,y,.14,.085,floor*.6,.08,C.edge)
     }
     side.b(0,y-floor*.32,.15,width-1,.13,.48,C.edge)
+    side.b(0,y+floor*.31,.16,width-1,.12,.47,C.white)
+    if(width>10)side.b(0,y+floor*.14,.129,width-1,.069,.082,C.cream)
+    if(width>18&&!screen){
+     for(let j=1;j<count;j+=4){
+      const x=(j-(count-1)/2)*step
+      side.b(x,y-floor*.4,.41,.91,.55,.57,0xd9d7c9)
+      side.b(x-.12,y-floor*.4,.71,.49,.41,.046,0x869495)
+     }
+    }
+   }
+   if(!screen&&width>10){
+    for(let t=0;t<=count;t+=3)side.b((t-count/2)*step,h*.51,.19,.21,h,.36,C.cream)
+    for(let k of [-1,1])side.b(k*(width/2-.53),h/2,.19,.14,h,.16,0xa3a699)
    }
    if(screen&&!(j%2)){
     for(let i=0;i<count+1;i++)side.b((i-count/2)*step,h*.57,.44,.3,h*.8,1.15,C.white)
@@ -817,6 +830,8 @@ function buildCampus(){
    }
   }
   if(w>24){
+   wng.b(0,h+.61,d*.16,w-2,.23,.37,0x8d9390)
+   for(let i=-w/2+3;i<w/2-1;i+=5.67)wng.b(i,h+.51,0,.061,.081,d-.63,0xa0a49e)
    for(let k=0;k<Math.floor(w/13);k++){
     let q=6+k*12-w/2
     wng.b(q,h+.94,-d*.22,3.4,1,1.72,C.cream)
@@ -1120,6 +1135,23 @@ function buildCampus(){
     f.b(30+11*cos(q),8,11*sin(q)-7,1.81,16,.45,C.white,PI*.5-q)
    }
    f.clear(29,6,32,57)
+   for(let j=0;j<6;j++){
+    const q=f.move(-34+j*8.45,-2+j*3)
+    for(let k of [-1,1]){
+     q.b(k*4.12,8.61,9.83,.3,16.83,.48,C.cream)
+     for(let y of [3.41,7.41,11.41,15.41])q.b(0,y,k*9.93,8.51,.19,.49,C.cream)
+    }
+    q.b(0,16.62,9.61,8.57,.42,.29,C.edge)
+    q.b(0,16.48,0,7.93,.12,18.61,0xa1a6a0)
+    for(let i=-2;i<=2;i++)q.b(i*1.64,16.6,0,.057,.07,18.4,0x838f91)
+   }
+   f.glass(14.5,9.18,22.67,13.94,12.67,.33,0x6c8c93)
+   for(let i=0;i<10;i++)f.b(8.23+i*1.39,9.41,22.95,.14,12.86,.19,C.white)
+   for(let y of [3.2,7.3,11.4,15.46])f.b(14.5,y,23.06,14.8,.21,.66,C.cream)
+   for(let i=0;i<6;i++)f.b(14.5,.091*i+.09,26.1-i*.45,14.5,.18*i+.18,.49,C.edge)
+   f.roof(14.5,4.56,24.23,15,.41,3.51)
+   for(let i of [7.6,21.4])f.b(i,2.23,25.57,.4,4.46,.4,C.white)
+   for(let i=0;i<8;i++)f.b(7.9+i*1.88,20.93,21.67,.11,.39,.98,C.metal)
   }
  }
  function geography(){
@@ -1346,6 +1378,23 @@ function buildCampus(){
    f.b(u,h(u,0),-3,51,6.2,51,C.white)
    f.glass(u,h(u,0)+2.44,-3,51.16,1.1,51.16,C.metal,0,.8)
    f.roof(u,h(u,0)+3.28,-3,52.6,.58,52.5,C.stone)
+  }
+  for(let sign of [-1,1]){
+   for(let i=0;i<10;i++){
+    const z=-32.4+i*7.2
+    f.b(sign*10.72,12.1,z,.68,20.19,.74,C.white)
+    f.b(sign*10.31,3.79,z,.51,3.68,.77,C.concrete)
+    f.beam(sign*10.24,17.84,z,sign*6.14,26.23,z,.32,C.white)
+    f.beam(sign*10.24,20.27,z,sign*7.14,26.23,z+3.06,.21,C.edge)
+    f.glass(sign*10.95,12.19,z+2.14,.36,2.69,2.21,C.blue)
+    f.b(sign*10.74,12.43,z+2.14,.12,.12,2.31,C.edge)
+   }
+   for(let y of [5.7,9.42,14.19,22.64])f.b(10.68*sign,y,0,.82,.22,69,C.edge)
+   for(let j of [-1,1])for(let x of [1.94,7.22]){
+    f.beam(j*x,2.26,39.56*sign,j*x,.24,47.36*sign,.11,C.metal)
+    for(let i=0;i<4;i++)f.b(j*x,2.84-i*.47,(39.7+i*1.88)*sign,.085,1.24,.085,C.metal)
+    f.beam(j*x,3.43,39.56*sign,j*x,1.39,47.36*sign,.11,C.metal)
+   }
   }
   for(let i=0;i<2;i++)f.beam(-10,26.45,i?39:-39,10,27.76,i?39:-39,.45,C.metal)
   for(let k=-39;k<=39;k+=3){
@@ -1614,6 +1663,142 @@ function buildCampus(){
   for(let i of [-20,-13,13,20])f.tree(i,23,3.5)
  }
  teaching();arts();geography();library();gym();concert();moreDetails()
+ // Details read from the entrance, rear and side surveys. Local metres.
+ function refinements(){
+  function planter(f,u,v,w,depth){
+   let q=f.move(u,v)
+   q.b(0,.32,0,w,.51,depth,C.concrete)
+   q.b(0,.56,0,w-.31,.18,depth-.31,0x736450)
+   for(let k=0;k<Math.floor(w/1.26);k++){
+    const x=-w*.5+.73+k*1.26
+    q.tree(x,0,.66+.09*sin(k*37),k%4===1?0x883e42:0x558042,.78,.48)
+    for(let j=-1;j<=1;j++)q.b(x+.32*j,1+.12*cos(k+j),depth*.36,.22,.21,.24,k%3?0xc4827a:0xead19a,k)
+   }
+  }
+  function condenser(f,x,y,z){
+   const q=f.move(x,z)
+   q.b(0,y,0,.94,.65,.51,0xd9d5c8)
+   q.b(-.13,y,.26,.52,.48,.04,0x697476)
+   for(let j=-1;j<=1;j++)q.b(-.13,y+j*.12,.29,.51,.035,.045,0xbac1bd)
+   q.b(.26,y,.28,.105,.33,.06,C.metal)
+  }
+  const lib=new Frame('敬文图书馆',-359,-96,.35)
+  for(let k of [-1,1]){
+   // Outboard truss, skylight returns and double shell of reading rooms.
+   for(let j=0;j<5;j++){
+    const x=72+2*j,y=34.12+(x-26)*.103
+    lib.beam(k*x,y+.44,-12.92,k*x,y+.44,12.92,.27,0x737f80)
+    for(let z of [-12.9,12.9])lib.beam(k*x,y,z,k*(x+2),y+1.16,z,.15,C.white)
+   }
+   for(let j=0;j<9;j++){
+    const x=k*(44.6+2.96*j)
+    lib.b(x,20.1,10.38,.13,20.5,.14,C.stone)
+    for(let i=0;i<6;i++){
+     const y=10.36+i*3.5
+     lib.b(x,y,10.04,2.86,.115,1.65,0xe6e1d6)
+     lib.b(x,y+.66,10.84,2.87,.086,.078,C.metal)
+     lib.b(x,y+.34,10.84,.073,.64,.075,C.metal)
+    }
+    lib.beam(x,30.6,9.7,x,32.4,12.9,.13,C.white)
+   }
+   for(let j=0;j<9;j++){
+    const u=k*(33.65+1.24*j)
+    lib.b(u,20,13.41,.091,21.04,.21,C.white)
+   }
+   for(let j=0;j<18;j++)lib.b(38.8*k,10.1+j*1.14,13.48,10.3,.071,.22,0x9ba5a1)
+   for(let j=0;j<6;j++)lib.b(k*(8.4+j*2.52),7.42,5.74,.095,7.8,.3,C.edge)
+   for(let j=0;j<3;j++){
+    const u=k*(9.84+j*6.29)
+    lib.b(u,4.86,18,.24,1.63,.28,C.metal)
+    lib.glass(u,5.85,18,.44,.55,.44,0xffefcf,0,1.75)
+    lib.b(u,6.17,18,.58,.14,.58,C.dark)
+   }
+   planter(lib,k*30,25.6,12,2.41)
+   for(let j=0;j<6;j++)lib.tree(k*(48+j*4.65),16,2.69+.28*sin(j),0x3d664a,1.29)
+   for(let z of [21,29]){
+    lib.b(10.97*k,z===21?1.77:.56,z,1.12,z===21?3.54:1.12,1.27,C.concrete)
+    lib.roof(10.97*k,z===21?3.62:1.19,z,1.42,.16,1.53,C.stone)
+   }
+  }
+  for(let j=-8;j<=8;j++){
+   const u=j*3.24
+   lib.b(u,17.23,10.7,.116,10.66,.29,C.white)
+   lib.b(u,23.12,8.33,.22,.41,5.63,C.concrete)
+  }
+  for(let y of [12.55,16,19.45])lib.b(0,y,10.84,57,.11,.46,C.cream)
+  // Recessed art school entrance, external services and narrow colour strip.
+  const art=new Frame('美术学院',-29,-256,.35)
+  for(let j=0;j<10;j++)art.b(11.34,.73+j*.88,11.69,.83,.8,.18,[0x7aa69a,0x9f585a,0xb89364,0x667a94][j%4])
+  art.b(6,4.95,14.65,9.36,.39,2.21,0xb24b39)
+  for(let j=0;j<6;j++)art.b(6,.065+j*.066,18.1-j*.44,8.5,.13+j*.132,.45,0xb5b0a5)
+  for(let i of [-9.4,-6.9,-3.6,-1.2])condenser(art,i,4.04,12.26)
+  for(let x of [-11.7,-5.7,.3])art.b(x,2.4,12.26,.47,4.76,1.08,C.white)
+  art.rail(-12,11.38,11.6,11.38,9.14,.96,C.metal)
+  const hall=new Frame('音乐厅',-244,-183,.35)
+  for(let i=-9;i<=9;i++){
+   const a=.099*i,q=hall.move(-1.9+16.74*sin(a),16.74*cos(a),a)
+   q.b(0,7.86,0,.065,3.56,.106,0xdcd8ce)
+   q.b(0,6.46,.04,1.74,.108,.19,C.concrete)
+   if(i%2===0)q.tree(0,3.69,1.62,0x547441,1.12)
+  }
+  // Steel lattice below the paired sweeping roof shells.
+  const gym=new Frame('西区体育馆',-749,353,1.925-PI)
+  for(let k of [-1,1]){
+   const H=(x,z)=>26.3+.00082*z*z+.00062*x*x+(k>0?1.34:0)
+   for(let j=0;j<13;j++){
+    const x=k*(11+j*5.62)
+    for(let v=-48;v<48;v+=12)gym.beam(x,H(x,v)+.047,v,x,H(x,v+12)+.047,v+12,.126,0xc0bcb2)
+    for(let side of [-1,1]){
+     const z=side*43.3
+     gym.beam(x,H(x,z)-.52,z,x,22.7,side*34.81,.23,C.white)
+     gym.beam(x,H(x,z)-.55,z,x+2.74*k,23.52,side*38.22,.17,C.white)
+     gym.beam(x,23.52,side*38.22,x+2.74*k,23.52,side*38.22,.19,C.white)
+    }
+   }
+   for(let i=0;i<17;i++){
+    const x=15.7+i*3.03
+    gym.beam(x,5.93,35.12*k,x,12.21,43.57*k,.086,0x9e9c98)
+    gym.b(x,18.93,43.84*k,.15,1.23,1.17,C.white)
+   }
+   for(let j=1;j<6;j++){
+    gym.b(40,5.92+j*1.05,(35.13+j*1.41)*k,50.7,.102,.096,0xb3aea2)
+    gym.b(40,14.23+j*1.18,43.66*k,52,.114,.36,C.cream)
+   }
+   for(let j of [-1,1])gym.b(13+j*1.78,13.21,40.31*k,.21,22.66,.26,0x656f72)
+   for(let j=0;j<8;j++)gym.b(13,3.62+2.76*j,40.32*k,3.4,.19,.18,C.cream)
+   if(k===1){
+    planter(gym,28,49,16.5,2.73);planter(gym,56,49,15.76,2.73)
+    for(let x of [19,24,31,48,53,57,63]){
+     const y=6.1+.76*cos(x)
+     gym.b(x,y*.5,51,.39,y,.39,0x816349)
+     for(let i=0;i<9;i++){
+      const a=i*tau/9,r=2.31+.52*cos(i)
+      gym.beam(x,y,51,x+sin(a)*r,y+1.24,51+cos(a)*r,.46,0x51783e,.29)
+      gym.beam(x+sin(a)*r,y+1.24,51+cos(a)*r,x+sin(a)*r*1.55,y+.31,51+cos(a)*r*1.55,.52,0x45663d,.24)
+     }
+    }
+   }
+  }
+  const music=new Frame('广乐楼',-185.0,-207.4,1.431)
+  for(let j=0;j<6;j++){
+   const u=-6.17+j*3.42
+   for(let y of [5.4,9.5,13.6])music.b(u,y,1.64,.105,2.52,.106,C.metal)
+  }
+  // Low hedges and stone borders under the avenue's mature canopy.
+  const plaza=new Frame('敬文广场',-359,-96,.35)
+  for(let side of [-1,1]){
+   for(let j=0;j<5;j++){
+    const q=plaza.move(side*37,43+j*12,PI/2)
+    planter(q,0,0,9,1.95)
+    plaza.lamp(side*35,42+j*12)
+   }
+   for(let j=0;j<9;j++)plaza.tree(side*(22+2.31*sin(j)),116+j*6.31,2.38+.58*cos(j),0x64834c,1.33)
+   for(let j=0;j<5;j++)plaza.tree(side*(3.02+j*3.41),75.2,1.18,0x924b4a,.92,.47)
+   for(let j=0;j<7;j++)plaza.b(side*18,.36,125+j*6.74,.61,.39,6.61,C.edge)
+  }
+ }
+ refinements()
+
  const joists=new G.InstancedMesh(new G.BoxGeometry(),mat('white'),ribs.length)
  ribs.forEach(([m,c],i)=>{joists.setMatrixAt(i,m);joists.setColorAt(i,new G.Color(c))})
  s.add(joists)
